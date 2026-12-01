@@ -126,7 +126,7 @@ def siapkan_data(source, sheet_name=None):
     return df, imputed_info
 
 
-def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0):
+def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=None):
     """
     Eksekusi model biofisik simulasi tanaman tomat.
     Mengembalikan: DataFrame hasil harian (HST 1 s.d. Panen) dan dict ringkasan performa.
@@ -146,7 +146,12 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0):
 
     data0["suhu"] = data0["suhu"] + ps
     data0["rh"] = np.clip(data0["rh"] + prh, 0.0, 100.0)
-    data0["ch"] = np.maximum(0.0, data0["ch"] + pch)
+    if pch_pct is None:
+        data0["ch"] = np.maximum(0.0, data0["ch"] + pch)
+    else:
+        if not np.isfinite(pch_pct) or pch_pct < -100:
+            raise ValueError("Perubahan curah hujan harus berupa persentase berhingga minimal -100%.")
+        data0["ch"] = np.maximum(0.0, data0["ch"]) * (1 + pch_pct / 100)
 
     # Loop 1: Akumulasi Satuan Panas (Thermal Units / TU)
     tu = np.array([params["tu1"], params["tu2"], params["tu3"], params["tu4"], params["tu5"]], dtype=float)

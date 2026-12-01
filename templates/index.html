@@ -485,8 +485,9 @@
               LAI
             </button>
             <button onclick="setMainChartMetric('neraca', this)" class="chart-metric-btn px-3 sm:px-3.5 py-1.5 rounded-xl hover:text-slate-900 transition shrink-0 whitespace-nowrap">
-              KAT & Hujan
+              KAT
             </button>
+            <button onclick="setMainChartMetric('hujan', this)" class="chart-metric-btn px-3 py-1.5 rounded-xl whitespace-nowrap">Curah Hujan</button>
           </div>
         </div>
 
@@ -509,8 +510,9 @@
 
           <!-- Canvas Container -->
           <div class="h-60 sm:h-72 w-full">
-            <canvas id="mainChart"></canvas>
+            <canvas id="mainChart" aria-describedby="mainChartCaption"></canvas>
           </div>
+          <p id="mainChartCaption" class="mx-3 mt-2 text-xs leading-relaxed text-slate-600">Garis menunjukkan hasil buah sepanjang hari setelah tanam (HST), dalam ton bobot kering per hektare.</p>
         </div>
 
         <!-- BOTTOM SECTION: ORGAN TELEMETRY + AGRO-ADVISORY CARD -->
@@ -674,17 +676,24 @@
           <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Distribusi Bobot Kering Organ (g BK / tanaman)</h3>
             <div class="h-64 sm:h-72">
-              <canvas id="chartBiomassaDetail"></canvas>
+              <canvas id="chartBiomassaDetail" aria-describedby="chartBiomassaDetailCaption"></canvas>
             </div>
+            <p id="chartBiomassaDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap garis menunjukkan bobot kering satu bagian tanaman, dalam gram per tanaman, dari hari ke hari.</p>
           </div>
 
           <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Dinamika Indeks Luas Daun (LAI)</h3>
             <div class="h-64 sm:h-72">
-              <canvas id="chartLAIDetail"></canvas>
+              <canvas id="chartLAIDetail" aria-describedby="chartLAIDetailCaption"></canvas>
             </div>
+            <p id="chartLAIDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">LAI sebesar 2 berarti ada 2 m² luas daun untuk setiap 1 m² permukaan tanah.</p>
           </div>
         </div>
+        <section class="bg-white border border-slate-100 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Fase Pertumbuhan Tomat</h3>
+          <p class="mt-1 text-xs text-slate-600">Fase berganti saat akumulasi suhu di atas suhu dasar mencapai ambang model. HST berarti hari setelah tanam.</p>
+          <ol id="tomatoPhases" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs text-slate-600"></ol>
+        </section>
       </div>
 
       <!-- ==================== TAB 3: NERACA AIR ==================== -->
@@ -696,17 +705,25 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
           <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Kadar Air Tanah (KAT % vol) vs Curah Hujan (mm)</h3>
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Kadar Air Tanah (KAT, % vol)</h3>
             <div class="h-64 sm:h-72">
-              <canvas id="chartKATDetail"></canvas>
+              <canvas id="chartKATDetail" aria-describedby="chartKATDetailCaption"></canvas>
             </div>
+            <p id="chartKATDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">KAT 20% berarti air mengisi sekitar seperlima volume tanah.</p>
           </div>
 
-          <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
+          <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm ">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Curah Hujan Harian (mm/hari)</h3>
+            <div class="h-64 sm:h-72"><canvas id="chartRainDetail" aria-describedby="chartRainDetailCaption"></canvas></div>
+            <p id="chartRainDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap batang menunjukkan jumlah hujan dalam mm pada hari itu, dengan 0 mm berarti hari kering.</p>
+          </div>
+
+          <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm lg:col-span-2">
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Evapotranspirasi Harian: ETo, ETc, dan ETa (mm/hari)</h3>
             <div class="h-64 sm:h-72">
-              <canvas id="chartETDetail"></canvas>
+              <canvas id="chartETDetail" aria-describedby="chartETDetailCaption"></canvas>
             </div>
+            <p id="chartETDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Dalam mm/hari, ETo adalah nilai acuan, ETc kebutuhan air tanaman, dan ETa perkiraan air yang benar-benar hilang melalui tanah dan tanaman.</p>
           </div>
         </div>
       </div>
@@ -753,13 +770,13 @@
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-3">
               <div class="flex justify-between items-center">
                 <span class="text-xs font-bold text-slate-700">Anomali Curah Hujan</span>
-                <span id="lblCH" class="text-xs font-extrabold font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg">+0 mm</span>
+                <span id="lblCH" class="text-xs font-extrabold font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg">+0%</span>
               </div>
-              <input type="range" id="sliderCH" min="-10" max="20" step="2" value="0" oninput="updateScenarioSliders()" class="w-full cursor-pointer">
+              <input type="range" id="sliderCH" min="-50" max="50" step="5" value="0" oninput="updateScenarioSliders()" class="w-full cursor-pointer">
               <div class="flex justify-between text-[11px] text-slate-400 font-medium font-mono">
-                <span>-10 mm</span>
+                <span>-50%</span>
                 <span>Aktual (0)</span>
-                <span>+20 mm</span>
+                <span>+50%</span>
               </div>
             </div>
           </div>
@@ -775,6 +792,11 @@
         <!-- Comparison Metrics Box: Baseline vs Scenario -->
         <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
           <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase tracking-wider">Komparasi Kuantitatif: Baseline vs Skenario</h3>
+          <p class="mt-2 text-xs text-slate-500">Perubahan hujan diterapkan ke tiap nilai harian. Contoh: +20% mengubah 10 mm menjadi 12 mm, dan hari kering tetap 0 mm.</p>
+          <label class="mt-2 block text-xs text-slate-600">Ambang perubahan hasil buah
+            <input id="yieldThreshold" type="number" min="0.1" max="100" step="0.1" value="5" required onchange="updateScenarioImpact()" class="ml-1 w-20 rounded-lg border border-slate-200 p-1"> %
+          </label>
+          <p id="scenarioImpact" role="status" class="mt-2 text-xs font-semibold text-slate-700"></p>
           
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 text-xs">
             <div class="p-3 sm:p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60">
@@ -807,11 +829,11 @@
         <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
           <div>
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Visual Komparasi Akumulasi Biomassa & LAI (Baseline vs Skenario)</h3>
-            <p class="text-[11px] text-slate-400">Garis padat = Skenario Baru, Garis putus-putus = Kondisi Baseline.</p>
           </div>
           <div class="h-60 sm:h-72 w-full">
-            <canvas id="chartSkenarioKomparasi"></canvas>
+            <canvas id="chartSkenarioKomparasi" aria-describedby="chartSkenarioKomparasiCaption"></canvas>
           </div>
+          <p id="chartSkenarioKomparasiCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Bandingkan garis utuh (skenario) dengan garis putus-putus (cuaca awal) pada hari yang sama untuk melihat perubahan hasil buah (ton bobot kering/ha) dan indeks luas daun (LAI).</p>
         </div>
 
       </div>
@@ -832,8 +854,9 @@
             </span>
           </div>
           <div class="h-60 sm:h-72 w-full">
-            <canvas id="chartValidasiBiomassa"></canvas>
+            <canvas id="chartValidasiBiomassa" aria-describedby="chartValidasiBiomassaCaption"></canvas>
           </div>
+          <p id="chartValidasiBiomassaCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Untuk tiap organ, bandingkan batang hasil simulasi dengan batas bawah dan atas acuan dalam gram per tanaman.</p>
         </div>
 
         <!-- Evaluation Summary Cards & Scientific Notes -->
@@ -886,9 +909,15 @@
 
             <!-- Academic Note for Presentation -->
             <div class="mt-3 p-3 bg-emerald-50/70 border border-emerald-100 rounded-2xl text-[10px] sm:text-[11px] text-slate-600 leading-relaxed">
-              <b class="text-brand-teal">Catatan Ilmiah untuk Dosen:</b><br>
-              Biomassa batang model berada dekat dengan rentang observasi riil (+13.8%). Nilai buah model merefleksikan akumulasi bahan kering murni (BK) dengan fraksi kadar air buah ~94%, sedangkan data observasi mencakup bobot basah lapang.
+              Hasil simulasi dinyatakan dalam bobot kering. Perbandingan akurasi memerlukan pengamatan dengan satuan, lokasi, dan periode yang sepadan.
             </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Produktivitas Tomat Tahunan Garut dan Bogor</h3>
+            <p id="productivityStatus" class="mt-2 text-xs text-slate-500" role="status"></p>
+            <div class="h-64 sm:h-72"><canvas id="chartProductivity" aria-describedby="chartProductivityCaption"></canvas></div>
+            <p id="chartProductivityCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap titik menunjukkan produktivitas tahunan, yaitu total produksi dibagi luas panen dalam ton per hektare.</p>
           </div>
 
           <!-- Historical Production Table -->
@@ -1565,10 +1594,22 @@
             <span class="text-slate-400 font-bold hidden sm:inline">→</span>
             <div class="bg-rose-50 text-rose-900 px-2.5 py-2 rounded-xl border border-rose-200 w-full">Partisi Biomassa<br><span class="text-rose-700 font-normal">Buah, Daun, Batang</span></div>
           </div>
+          <p class="mt-2 text-xs text-slate-600">Baca sesuai urutan kotak. Data cuaca harian dipakai untuk menghitung fase tumbuh, neraca air tanah, dan pembagian bobot kering ke bagian tanaman.</p>
         </div>
 
+        <section aria-labelledby="aboutTomatoPhasesTitle" class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+          <h4 id="aboutTomatoPhasesTitle" class="text-xs font-bold text-slate-800">Lima Fase Pertumbuhan Tomat</h4>
+          <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+            <li><strong class="text-slate-800">Bibit.</strong> Akar dan daun awal mulai berkembang.</li>
+            <li><strong class="text-slate-800">Vegetatif.</strong> Batang dan daun tumbuh sehingga tajuk makin lebar.</li>
+            <li><strong class="text-slate-800">Pembungaan.</strong> Bunga muncul dan sebagian mulai membentuk buah.</li>
+            <li><strong class="text-slate-800">Pembesaran buah.</strong> Buah membesar dan menerima lebih banyak hasil fotosintesis.</li>
+            <li><strong class="text-slate-800">Pematangan.</strong> Buah mencapai kematangan menjelang panen.</li>
+          </ol>
+        </section>
+
         <ul class="list-disc pl-4 space-y-1.5 text-slate-700 font-medium">
-          <li><b>Satuan Panas (Thermal Units):</b> Akumulasi panas harian (suhu dasar 10 °C) untuk memprediksi transisi fase bibit, vegetatif, pembungaan, pembesaran buah, hingga pematangan.</li>
+          <li><b>Satuan Panas (Thermal Units):</b> Model berpindah fase saat akumulasi panas harian di atas suhu dasar mencapai ambang fase. Suhu dasar bawaan adalah 10 °C.</li>
           <li><b>Evapotranspirasi & Neraca Air:</b> Kombinasi standar FAO-56 Penman-Monteith untuk ETo dan model Ritchie dua-tahap untuk evaporasi tanah aktual serta faktor cekaman air (WDF).</li>
           <li><b>Asimilasi Radiasi (Monteith RUE):</b> Penangkapan radiasi aktif fotosintesis oleh kanopi daun dengan koreksi cekaman air harian.</li>
           <li><b>Respirasi & Alokasi Karbon:</b> Respirasi pertumbuhan (kg) dan respirasi pemeliharaan (km Q10) suhu-responsif dengan alokasi partisi biomassa organ.</li>
@@ -1601,7 +1642,7 @@
       </div>
 
       <p class="text-xs text-slate-500 leading-relaxed">
-        Unggah file data iklim harian (format <b>.xlsx, .xls</b> atau <b>.csv</b>). Kolom: <i>tgl, suhu, rh, ch, Rs, angin</i> (dideteksi otomatis).
+        Unggah file data iklim harian (format <b>.xlsx, .xls</b> atau <b>.csv</b>). Kolom: <i>tgl, suhu, rh, ch, Rs, angin</i> (dideteksi otomatis). Untuk lokasi baru, sesuaikan kapasitas lapang (KL), titik layu permanen (TLP), koordinat, dan parameter varietas di tab Parameter Model.
       </p>
 
       <!-- Drag & Drop Zone -->
@@ -1746,7 +1787,7 @@
 
       document.getElementById('lblSuhu').textContent = (ps >= 0 ? '+' : '') + ps + ' °C';
       document.getElementById('lblRH').textContent = (prh >= 0 ? '+' : '') + prh + ' %';
-      document.getElementById('lblCH').textContent = (pch >= 0 ? '+' : '') + pch + ' mm';
+      document.getElementById('lblCH').textContent = (pch >= 0 ? '+' : '') + pch + '%';
     }
 
     // Dataset Change Listener
@@ -1836,6 +1877,14 @@
     // Set Main Chart Metric Toggle
     function setMainChartMetric(metric, btn) {
       currentMainMetric = metric;
+      const descriptions = {
+        buah: 'Garis menunjukkan hasil buah sepanjang hari setelah tanam (HST), dalam ton bobot kering per hektare.',
+        biomassa: 'Tiap garis menunjukkan berat kering bagian tanaman, dalam gram per tanaman, dari hari ke hari.',
+        lai: 'LAI sebesar 2 berarti ada 2 m² luas daun untuk setiap 1 m² permukaan tanah.',
+        neraca: 'Kadar air tanah 20% berarti air mengisi sekitar seperlima volume tanah.',
+        hujan: 'Tiap batang menunjukkan jumlah hujan dalam mm pada hari itu, dengan 0 mm berarti hari kering.'
+      };
+      document.getElementById('mainChartCaption').textContent = descriptions[metric];
       document.querySelectorAll('.chart-metric-btn').forEach(b => {
         b.className = 'chart-metric-btn px-3 sm:px-3.5 py-1.5 rounded-xl hover:text-slate-900 transition shrink-0 whitespace-nowrap';
       });
@@ -1896,7 +1945,10 @@
     }
 
     // Run Simulation
+    let simulationRequestId = 0;
+
     async function runSimulation(switchToTab = null, btn = null) {
+      const requestId = ++simulationRequestId;
       let origBtnText = '';
       if (btn) {
         origBtnText = btn.innerHTML;
@@ -1941,9 +1993,10 @@
         const res = await fetch('/api/simulate', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ source, tgl_tanam, psuhu, prh, pch, params })
+          body: JSON.stringify({ source, tgl_tanam, psuhu, prh, pch_pct: pch, params })
         });
         const data = await res.json();
+        if (requestId !== simulationRequestId) return;
         if (!res.ok) {
           showToast(`Gagal: ${data.detail || 'Data iklim tidak mencukupi.'}`, 'error');
           return;
@@ -1965,9 +2018,10 @@
         }
       } catch (e) {
         console.error(e);
+        if (requestId !== simulationRequestId) return;
         showToast('Gagal menjalankan model. Periksa koneksi server.', 'error');
       } finally {
-        if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
+        if (overlay && requestId === simulationRequestId) overlay.classList.add('opacity-0', 'pointer-events-none');
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = origBtnText;
@@ -1985,7 +2039,7 @@
       document.getElementById('periodText').textContent = `HST 1 (${d.Tanggal[0]}) - HST ${s.hst_panen} (${s.tanggal_panen})`;
       
       // Floating KPI Badge
-      document.getElementById('kpiBuahValue').innerHTML = `${s.prod_buah_ton_ha.toFixed(3)} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ton/ha</span>`;
+      document.getElementById('kpiBuahValue').innerHTML = `${s.prod_buah_ton_ha.toFixed(3)} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ton BK/ha</span>`;
       document.getElementById('kpiBuahSubtitle').textContent = 'Produksi Buah Masak';
 
       // Organ Rows
@@ -2040,6 +2094,7 @@
       }
 
       // Scenario comparison updates
+      updateScenarioImpact();
       document.getElementById('compHST').textContent = `${s.hst_panen} HST`;
       const diffHST = s.hst_panen - base.hst_panen;
       document.getElementById('compHSTDelta').textContent = diffHST === 0 ? 'Sama dengan baseline' : (diffHST > 0 ? `+${diffHST} hari (terlambat)` : `${diffHST} hari (panen maju)`);
@@ -2078,9 +2133,38 @@
         }
       }
 
-      renderMainChart();
+      const visibleTab = document.querySelector('.tab-pane:not(.hidden)')?.id;
+      if (visibleTab === 'tab-overview') renderMainChart();
+      if (visibleTab === 'tab-biomassa') renderBiomassaDetail();
+      if (visibleTab === 'tab-neraca-air') renderNeracaAirDetail();
+      if (visibleTab === 'tab-skenario') renderSkenarioChart();
+      if (visibleTab === 'tab-validasi') loadValidationData();
       populateTable(d);
-      renderSkenarioChart();
+    }
+
+    function updateScenarioImpact() {
+      if (!currentSimulation) return;
+      const { summary, baseline_summary: baseline } = currentSimulation;
+      const status = document.getElementById('scenarioImpact');
+      const limit = document.getElementById('yieldThreshold');
+      if (!baseline) {
+        status.textContent = 'Baseline: cuaca awal tanpa perubahan skenario.';
+        return;
+      }
+      if (!limit.checkValidity()) {
+        status.textContent = 'Masukkan ambang antara 0,1% dan 100%.';
+        return;
+      }
+      const shift = summary.hst_panen - baseline.hst_panen;
+      const harvest = shift === 0 ? 'umur panen sama' : 'panen bergeser ' + Math.abs(shift) + ' HST';
+      if (baseline.prod_buah_ton_ha === 0) {
+        status.textContent = 'Persentase perubahan hasil tidak tersedia karena hasil baseline nol • ' + harvest;
+        return;
+      }
+      const change = 100 * (summary.prod_buah_ton_ha / baseline.prod_buah_ton_ha - 1);
+      const rounded = Number(change.toFixed(2));
+      const impact = Math.abs(rounded) >= Number(limit.value) ? 'mencapai ambang' : 'di bawah ambang';
+      status.textContent = 'Hasil buah ' + (rounded > 0 ? '+' : '') + rounded + '% (' + impact + ') • ' + harvest;
     }
 
     // Render Main Chart
@@ -2089,13 +2173,7 @@
       const ctx = document.getElementById('mainChart').getContext('2d');
       const daily = currentSimulation.daily;
 
-      const count = window.innerWidth < 640 ? 10 : 14;
-      const step = Math.floor(daily.HST.length / count);
-      const sampledIndices = [];
-      for (let i = 0; i < count; i++) {
-        const idx = Math.min(i * step, daily.HST.length - 1);
-        sampledIndices.push(idx);
-      }
+      const sampledIndices = daily.HST.map((_, index) => index);
 
       const labels = sampledIndices.map(i => 'H' + daily.HST[i]);
       if (mainChartInstance) mainChartInstance.destroy();
@@ -2137,9 +2215,10 @@
         }];
       } else if (currentMainMetric === 'neraca') {
         datasets = [
-          { type: 'bar', label: 'Curah Hujan (mm)', data: sampledIndices.map(i => daily.CH[i]), backgroundColor: '#BAE6FD', borderRadius: 4, yAxisID: 'y1' },
-          { type: 'line', label: 'KAT (% vol)', data: sampledIndices.map(i => daily.KAT_persen[i]), borderColor: '#0284C7', borderWidth: 2.5, pointRadius: 2, yAxisID: 'y' }
+          { type: 'line', label: 'KAT (% vol)', data: daily.KAT_persen, borderColor: '#0284C7', borderWidth: 2.5, pointRadius: 0 }
         ];
+      } else if (currentMainMetric === 'hujan') {
+        datasets = [{ type: 'bar', label: 'Curah Hujan (mm/hari)', data: daily.CH, backgroundColor: '#38BDF8' }];
       }
 
       mainChartInstance = new Chart(ctx, {
@@ -2172,12 +2251,7 @@
               grid: { color: '#F1F5F9' },
               ticks: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '500' }, color: '#94A3B8' },
               border: { display: false }
-            },
-            y1: currentMainMetric === 'neraca' ? {
-              position: 'right',
-              grid: { display: false },
-              ticks: { font: { family: 'Plus Jakarta Sans', size: 10 }, color: '#60A5FA' }
-            } : undefined
+            }
           }
         }
       });
@@ -2190,6 +2264,20 @@
     function renderBiomassaDetail() {
       if (!currentSimulation) return;
       const d = currentSimulation.daily;
+
+      const phases = [
+        ['Bibit', 'Pembentukan akar dan daun awal.'],
+        ['Vegetatif', 'Daun dan batang berkembang, memperluas tajuk.'],
+        ['Pembungaan', 'Bunga terbentuk dan buah mulai tumbuh.'],
+        ['Pembesaran buah', 'Porsi biomassa yang dialokasikan ke buah meningkat.'],
+        ['Pematangan', 'Buah menjadi tujuan utama alokasi biomassa.']
+      ];
+      document.getElementById('tomatoPhases').innerHTML = phases.map(([name, description], index) => {
+        const days = d.HST.filter((_, i) => d.Fase[i] === 'Fase-' + (index + 1));
+        const timing = days.length ? 'HST ' + days[0] + '–' + days[days.length - 1] : 'Belum tercapai';
+        return '<li class="rounded-xl bg-slate-50 p-3"><strong class="block text-slate-800">' + name
+          + '</strong><span class="block text-brand-teal">' + timing + '</span>' + description + '</li>';
+      }).join('');
 
       const ctxBio = document.getElementById('chartBiomassaDetail').getContext('2d');
       if (chartBiomassaInst) chartBiomassaInst.destroy();
@@ -2204,7 +2292,13 @@
             { label: 'Akar (g)', data: d.Akar, borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.3 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { bounds: 'data', ticks: { stepSize: 10, maxTicksLimit: 15 } } },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
       });
 
       const ctxLai = document.getElementById('chartLAIDetail').getContext('2d');
@@ -2215,36 +2309,52 @@
           labels: d.HST.map(h => 'H' + h),
           datasets: [{ label: 'LAI', data: d.LAI, borderColor: '#059669', backgroundColor: 'rgba(5, 150, 105, 0.08)', fill: true, pointRadius: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { bounds: 'data', ticks: { stepSize: 0.025, maxTicksLimit: 16, precision: 3 } } },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
       });
     }
 
     // Detail Charts for Neraca Air Tab
     let chartKATInst = null;
+    let chartRainInst = null;
     let chartETInst = null;
 
     function renderNeracaAirDetail() {
       if (!currentSimulation) return;
       const d = currentSimulation.daily;
 
+      const labels = d.HST.map(h => 'H' + h);
       const ctxKat = document.getElementById('chartKATDetail').getContext('2d');
       if (chartKATInst) chartKATInst.destroy();
       chartKATInst = new Chart(ctxKat, {
         data: {
           labels: d.HST.map(h => 'H' + h),
           datasets: [
-            { type: 'line', label: 'KAT (% vol)', data: d.KAT_persen, borderColor: '#0284C7', borderWidth: 2, pointRadius: 0 },
-            { type: 'bar', label: 'Hujan (mm)', data: d.CH, backgroundColor: '#BAE6FD', yAxisID: 'y1' }
+            { type: 'line', label: 'KAT (% vol)', data: d.KAT_persen, borderColor: '#0284C7', borderWidth: 2, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
-          scales: {
-            y: { title: { display: false } },
-            y1: { position: 'right', grid: { display: false }, title: { display: false } }
-          }
+          scales: { y: { title: { display: true, text: '% vol' } } }
+        }
+      });
+
+      if (chartRainInst) chartRainInst.destroy();
+      chartRainInst = new Chart(document.getElementById('chartRainDetail'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Curah Hujan', data: d.CH, backgroundColor: '#38BDF8' }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'mm/hari' } } }
         }
       });
 
@@ -2272,9 +2382,9 @@
       if (!ctx) return;
 
       const d = currentSimulation.daily;
-      const baseDaily = currentSimulation.baseline_daily || d;
+      const baseDaily = currentSimulation.baseline_daily;
 
-      const maxLen = Math.max(d.HST.length, baseDaily.HST.length);
+      const maxLen = Math.max(d.HST.length, baseDaily?.HST.length || 0);
       const labels = Array.from({ length: maxLen }, (_, i) => 'H' + (i + 1));
 
       if (chartSkenarioInst) chartSkenarioInst.destroy();
@@ -2293,7 +2403,7 @@
             },
             {
               label: 'Buah (Baseline)',
-              data: baseDaily.Buah || baseDaily.ProdBuah_tonBK_ha,
+              data: baseDaily?.Buah ?? d.ProdBuah_tonBK_ha,
               borderColor: '#94A3B8',
               borderWidth: 2,
               borderDash: [5, 5],
@@ -2310,7 +2420,7 @@
             },
             {
               label: 'LAI (Baseline)',
-              data: baseDaily.LAI,
+              data: baseDaily?.LAI ?? d.LAI,
               borderColor: '#CBD5E1',
               borderWidth: 1.5,
               borderDash: [4, 4],
@@ -2335,6 +2445,7 @@
 
     // Validation Tab Data & Chart
     let chartValidasiInst = null;
+    let chartProductivity = null;
     async function loadValidationData() {
       try {
         const res = await fetch('/api/validation');
@@ -2413,6 +2524,25 @@
             });
           }
         }
+
+        const annual = [...data.historical].sort((a, b) => a.tahun - b.tahun);
+        const productivity = (tons, hectares) => Number.isFinite(tons) && hectares > 0 ? tons / hectares : null;
+        const series = [
+          { label: 'Garut', data: annual.map(row => productivity(row.garut_ton, row.garut_ha)), borderColor: '#059669' },
+          { label: 'Bogor', data: annual.map(row => productivity(row.bogor_ton, row.bogor_ha)), borderColor: '#0284C7' }
+        ];
+        document.getElementById('productivityStatus').textContent = series.some(item => item.data.some(value => value !== null))
+          ? '' : 'Data produksi dan luas panen berpasangan belum tersedia.';
+        if (chartProductivity) chartProductivity.destroy();
+        chartProductivity = new Chart(document.getElementById('chartProductivity'), {
+          type: 'line',
+          data: { labels: annual.map(row => row.tahun), datasets: series },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'ton/ha' } } }
+          }
+        });
 
         const tb = document.getElementById('tableHistorical');
         tb.innerHTML = '';

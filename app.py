@@ -59,6 +59,7 @@ class SimulationRequest(BaseModel):
     psuhu: float = 0.0
     prh: float = 0.0
     pch: float = 0.0
+    pch_pct: Optional[float] = None
     params: Optional[Dict[str, Any]] = None
 
 
@@ -107,13 +108,14 @@ async def run_simulation_api(req: SimulationRequest):
             tgl_tanam=req.tgl_tanam,
             ps=req.psuhu,
             prh=req.prh,
-            pch=req.pch
+            pch=req.pch,
+            pch_pct=req.pch_pct
         )
 
         # Baseline komparasi jika ada skenario perubahan iklim
         baseline_summary = None
         baseline_daily = None
-        if req.psuhu != 0.0 or req.prh != 0.0 or req.pch != 0.0:
+        if req.psuhu != 0.0 or req.prh != 0.0 or (req.pch if req.pch_pct is None else req.pch_pct) != 0.0:
             try:
                 df_base, baseline_summary = ms.simulasi_tomat(
                     P=user_params,
