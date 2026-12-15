@@ -70,7 +70,7 @@ async def serve_index():
     if not os.path.exists(html_file):
         raise HTTPException(status_code=404, detail="File index.html tidak ditemukan")
     with open(html_file, "r", encoding="utf-8") as f:
-        return f.read()
+        return f.read().replace("{{rue}}", str(ms.DEFAULT_PARAMS["rue"]))
 
 
 @app.post("/api/simulate")
@@ -126,6 +126,7 @@ async def run_simulation_api(req: SimulationRequest):
                     pch=0.0
                 )
                 baseline_daily = {
+                    "BuahSegar": df_base["BuahSegar_ton_ha"].tolist(),
                     "HST": df_base["HST"].tolist(),
                     "Buah": [None if pd.isna(x) else x for x in df_base["ProdBuah_tonBK_ha"].tolist()],
                     "Total": [None if pd.isna(x) else x for x in df_base["ProdTotal_tonBK_ha"].tolist()],
@@ -202,9 +203,24 @@ async def upload_custom_dataset(file: UploadFile = File(...)):
 
 @app.get("/api/validation")
 async def get_validation_data():
-    """Mengambil data riil observasi biomassa dan statistik produksi historis."""
+    """Mengambil rentang acuan biomassa dan statistik produksi historis."""
+    benchmarks = {}
     historical = []
     if os.path.exists(EXCEL_PATH):
+        try:
+            biomass = pd.read_excel(EXCEL_PATH, sheet_name="DATA BIOMASSA", usecols=[0, 1])
+            for organ, value in biomass.dropna().itertuples(index=False, name=None):
+                lower, _, upper = str(value).replace("–", "-").partition("-")
+                try:
+                    minimum = float(lower.strip().replace(",", "."))
+                    maximum = float(upper.strip().replace(",", "."))
+                except ValueError:
+                    continue
+                if 0 <= minimum <= maximum < float("inf"):
+                    benchmarks[str(organ).strip()] = {"min": minimum, "max": maximum, "unit": "g"}
+        except Exception as e:
+            print("Gagal membaca acuan biomassa:", e)
+
         try:
             df_panen = pd.read_excel(EXCEL_PATH, sheet_name="LUAS PANEN ").dropna(subset=["Tahun"])
             df_prod = pd.read_excel(EXCEL_PATH, sheet_name="PRODUKSI").dropna(subset=["Tahun"])
@@ -221,15 +237,8 @@ async def get_validation_data():
         except Exception as e:
             print("Gagal membaca data historis:", e)
 
-    return {
-        "benchmarks": {
-            "Daun": {"min": 152.1, "max": 177.2, "unit": "g"},
-            "Batang": {"min": 88.6, "max": 112.2, "unit": "g"},
-            "Buah": {"min": 217.5, "max": 249.8, "unit": "g"},
-            "Akar": {"min": 0.009, "max": 0.352, "unit": "g"},
-        },
-        "historical": historical
-    }
+    return {"benchmarks": benchmarks, "historical": historical,
+            "calibration": ms.CALIBRATION}
 
 
 @app.get("/api/export/excel")

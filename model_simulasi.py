@@ -4,26 +4,39 @@ Porting dari model R (PBL Model Simulasi Pertanian / MSP)
 Departemen Geofisika dan Meteorologi - IPB University
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from datetime import datetime
+
+# Asumsi konversi Colab. Kondisi awal mewakili bibit 30 hari pada 40 tanaman/15 m².
+FRAKSI_BK_BUAH = 0.06
+LAI_BIBIT = 0.016
+# Sisa BK setelah daun dibagi mengikuti perbandingan batang dan akar fase pertama.
+BK_NON_DAUN = 0.82 * 40 / 15 - LAI_BIBIT * 10000 / 203
+
+# File ini dibuat oleh kalibrasi.py, yang juga bisa dijalankan dari nol.
+REPORT_PATH = Path(__file__).with_name("kalibrasi.json")
+CALIBRATION = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
 
 DEFAULT_PARAMS = {
     # Parameter Tanaman
     "k": 0.67,             # Koefisien pemadaman tajuk
     "sla": 203.0,          # Specific Leaf Area (cm2/g)
-    "rue": 1.05,           # Radiation Use Efficiency (g/MJ)
+    "rue": CALIBRATION["rue"] if CALIBRATION else 1.05,           # Radiation Use Efficiency (g/MJ)
     "tb": 10.0,            # Suhu dasar (°C)
-    "kg": 0.70,            # Koefisien respirasi pertumbuhan
+    "kg": 0.30,            # Koefisien respirasi pertumbuhan
     "km": 0.00042,         # Koefisien respirasi pemeliharaan
     "tu1": 324.0,          # Thermal Units Fase 1 (Bibit)
     "tu2": 250.0,          # Thermal Units Fase 2 (Vegetatif cepat)
     "tu3": 323.0,          # Thermal Units Fase 3 (Pembungaan)
     "tu4": 298.0,          # Thermal Units Fase 4 (Pembesaran buah)
     "tu5": 361.0,          # Thermal Units Fase 5 (Pematangan)
-    "LAI_awal": 1.2,       # Leaf Area Index awal
-    "wbatang_awal": 112.2, # Bobot batang awal (g BK/m2)
-    "wakar_awal": 9.9,     # Bobot akar awal (g BK/m2)
+    "LAI_awal": LAI_BIBIT,       # Leaf Area Index awal
+    "wbatang_awal": BK_NON_DAUN * 35 / 60, # Bobot batang awal (g BK/m2)
+    "wakar_awal": BK_NON_DAUN * 25 / 60,     # Bobot akar awal (g BK/m2)
     "bobot_fase": [0.15, 0.25, 0.15, 0.45], # Bobot indeks perkembangan s (4 fase)
     "partisi": [
         [0.40, 0.35, 0.25, 0.00], # Fase 1: Daun, Batang, Akar, Buah
@@ -33,7 +46,8 @@ DEFAULT_PARAMS = {
         [0.05, 0.10, 0.10, 0.75]  # Fase 5
     ],
     # Parameter Tanah & Neraca Air
-    "KATawal": 0.13,       # Kadar air tanah awal (fraksi volume)
+    "p_deplesi": 0.40,     # FAO-56, tomat, ambang tetap
+    "KATawal": 0.343,       # Kadar air tanah awal (fraksi volume)
     "KL": 0.343,           # Kapasitas Lapang (fraksi volume)
     "TLP": 0.1108,         # Titik Layu Permanen (fraksi volume)
     "Zr": 700.0,           # Kedalaman perakaran efektif (mm)
@@ -195,6 +209,8 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
 
     # Parameter ekstraksi
     partisi = np.array(params["partisi"], dtype=float)
+    if partisi.shape != (5, 4) or (partisi < 0).any() or not np.allclose(partisi.sum(axis=1), 1):
+        raise ValueError("Partisi tiap fase harus terdiri dari empat fraksi nonnegatif dengan jumlah 1.")
     kc_fase = np.array(params["kc_fase"], dtype=float)
     Lat = float(params["Lat"])
     Alt = float(params["Alt"])
@@ -224,13 +240,13 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
     residu_air, residu_biomassa = v(), v()
 
     Rs[0] = data["Rs"].iloc[0]
+    Qint[0] = np.nan  # Tidak ada interval asimilasi pada hari inisialisasi.
     lai[0] = float(params["LAI_awal"])
     wdaun[0] = lai[0] * 10000.0 / sla
     wbatang[0] = float(params["wbatang_awal"])
     wakar[0] = float(params["wakar_awal"])
     wtot[0] = wdaun[0] + wbatang[0] + wakar[0]
     S[0] = KATawal * Zr
-    wdf[0] = np.clip((KATawal - TLP) / (KL - TLP), 0.0, 1.0)
 
     E1_kumul = 0.0
     hari_tahap2 = 0
@@ -243,6 +259,13 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
     u2_factor = 4.87 / np.log(67.8 * tinggi_angin - 5.42)
     S_fc = KL * Zr
     S_wp = TLP * Zr
+    # FAO-56 bab 8. Transpirasi mulai terhambat setelah deplesi melewati RAW.
+    depletion = float(params["p_deplesi"])
+    if not 0 <= depletion < 1 or not KL > TLP or Zr <= 0:
+        raise ValueError("Periksa fraksi deplesi, kapasitas lapang, titik layu dan kedalaman akar.")
+    stress_threshold = (1 - depletion) * (S_fc - S_wp)
+
+    wdf[0] = np.clip((S[0] - S_wp) / stress_threshold, 0.0, 1.0)
 
     # Loop 2: Radiasi, ETo, Neraca Air, dan Asimilasi Biomassa
     for i in range(1, n):
@@ -309,7 +332,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         if E1_kumul < U:
             E1_kumul += ea[i]
 
-        faktor_air = np.clip(air_bisa_diambil / (S_fc - S_wp), 0.0, 1.0)
+        faktor_air = np.clip(air_bisa_diambil / stress_threshold, 0.0, 1.0)
         ta[i] = min(tm[i] * faktor_air, max(0.0, air_bisa_diambil - ea[i]))
         wdf[i] = (ta[i] / tm[i]) if tm[i] > 1e-12 else 1.0
 
@@ -325,7 +348,8 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
 
         Q10 = 2.0 ** ((T - 20.0) / 10.0)
         Wlama = np.array([wdaun[i - 1], wbatang[i - 1], wakar[i - 1], wbuah[i - 1]])
-        partisi_fase = partisi[current_fase_idx]
+        # Kc memakai empat periode, tetapi partisi organ punya lima fase.
+        partisi_fase = partisi[fase_display[i] - 1]
         alokasi = Bnet * partisi_fase
         resp = np.minimum(km * Q10 * Wlama, Wlama + alokasi)
         baru = Wlama + alokasi - resp
@@ -387,6 +411,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         "Total": wtot.round(2),
         "LAI": lai.round(3),
         "ProdBuah_tonBK_ha": (0.01 * wbuah).round(3),
+        "BuahSegar_ton_ha": (0.01 * wbuah / FRAKSI_BK_BUAH).round(4),
         "ProdDaun_tonBK_ha": (0.01 * wdaun).round(3),
         "ProdBatang_tonBK_ha": (0.01 * wbatang).round(3),
         "ProdAkar_tonBK_ha": (0.01 * wakar).round(3),
@@ -401,6 +426,8 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         "hst_panen": int(HST[-1]),
         "tanggal_panen": str(data["tgl"].iloc[-1].strftime("%d %b %Y")),
         "prod_buah_ton_ha": float(np.round(0.01 * wbuah[-1], 3)),
+        "buah_segar_ton_ha": float(0.01 * wbuah[-1] / FRAKSI_BK_BUAH),
+        "fraksi_bk_buah": FRAKSI_BK_BUAH,
         "prod_daun_ton_ha": float(np.round(0.01 * wdaun[-1], 3)),
         "prod_batang_ton_ha": float(np.round(0.01 * wbatang[-1], 3)),
         "prod_akar_ton_ha": float(np.round(0.01 * wakar[-1], 3)),

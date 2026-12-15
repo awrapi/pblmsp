@@ -297,9 +297,9 @@
             <span>Skenario Iklim</span>
           </button>
 
-          <button onclick="switchTab('validasi', this)" title="Validasi Data Riil" class="sidebar-tab w-full flex items-center space-x-3.5 px-4 py-3 sm:py-3 text-white/80 hover:text-white text-left">
+          <button onclick="switchTab('validasi', this)" title="Data Pembanding" class="sidebar-tab w-full flex items-center space-x-3.5 px-4 py-3 sm:py-3 text-white/80 hover:text-white text-left">
             <i data-lucide="check-circle-2" class="w-4 h-4 stroke-[2.2]"></i>
-            <span>Validasi Data Riil</span>
+            <span>Data Pembanding</span>
           </button>
 
           <button onclick="switchTab('tabel', this)" title="Tabel Harian" class="sidebar-tab w-full flex items-center space-x-3.5 px-4 py-3 sm:py-3 text-white/80 hover:text-white text-left">
@@ -409,7 +409,7 @@
           <div class="flex items-center space-x-1.5 sm:space-x-2 bg-slate-50 border border-slate-200/80 rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1.5 col-span-1">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
             <span class="text-[11px] sm:text-xs font-semibold text-slate-400 hidden md:inline">Tanam:</span>
-            <input type="date" id="tglTanam" value="2015-01-01" min="2015-01-01" max="2025-06-01" onchange="runSimulation()" class="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer font-mono w-full">
+            <input type="date" id="tglTanam" value="2024-04-01" min="2015-01-01" max="2025-06-01" onchange="runSimulation()" class="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer font-mono w-full">
           </div>
 
           <!-- Upload Custom Dataset Button -->
@@ -503,16 +503,16 @@
           <!-- Floating KPI Pill (Responsive Position) -->
           <div id="floatingCard" class="absolute z-20 bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xl shadow-brand-teal/5 rounded-2xl px-2.5 sm:px-4 py-1 sm:py-2 text-center transition-all duration-300 right-2 sm:right-[28%] top-2">
             <p id="kpiBuahValue" class="text-xs sm:text-base font-extrabold text-brand-teal tracking-tight font-mono">
-              0.296 <span class="text-[9px] sm:text-xs font-semibold text-slate-500">ton BK/ha</span>
+              — <span class="text-[9px] sm:text-xs font-semibold text-slate-500">ton segar/ha</span>
             </p>
-            <p id="kpiBuahSubtitle" class="text-[8px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Produksi Buah Masak</p>
+            <p id="kpiBuahSubtitle" class="text-[8px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Estimasi buah segar</p>
           </div>
 
           <!-- Canvas Container -->
           <div class="h-60 sm:h-72 w-full">
             <canvas id="mainChart" aria-describedby="mainChartCaption"></canvas>
           </div>
-          <p id="mainChartCaption" class="mx-3 mt-2 text-xs leading-relaxed text-slate-600">Garis menunjukkan hasil buah sepanjang hari setelah tanam (HST), dalam ton bobot kering per hektare.</p>
+          <p id="mainChartCaption" class="mx-3 mt-2 text-xs leading-relaxed text-slate-600">Estimasi buah segar per hari setelah tanam (HST) menggunakan asumsi bahan kering buah 6%.</p>
         </div>
 
         <!-- BOTTOM SECTION: ORGAN TELEMETRY + AGRO-ADVISORY CARD -->
@@ -544,11 +544,8 @@
                 </div>
               </div>
               <div class="flex items-center space-x-2 sm:space-x-6 shrink-0">
-                <span id="badgeStatusBuah" class="bg-brand-softMint text-brand-mintText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
-                  Optimal
-                </span>
-                <span id="rowBuahGram" class="text-xs font-extrabold text-slate-800 font-mono w-14 sm:w-16 text-right">29.58 g</span>
-                <span id="rowBuahTon" class="text-xs text-slate-400 font-semibold w-24 text-right hidden md:inline">0.296 ton/ha</span>
+                <span id="rowBuahGram" class="text-xs font-extrabold text-slate-800 font-mono whitespace-nowrap ml-2 text-right">29.58 g BK/m²</span>
+                <span id="rowBuahTon" class="text-xs text-slate-400 font-semibold w-28 whitespace-nowrap text-right hidden md:inline">0.296 ton BK/ha</span>
               </div>
             </div>
 
@@ -569,8 +566,8 @@
                 <span id="badgeLAI" class="bg-brand-softMint text-brand-mintText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
                   LAI 1.55
                 </span>
-                <span id="rowDaunGram" class="text-xs font-extrabold text-slate-800 font-mono w-14 sm:w-16 text-right">76.18 g</span>
-                <span id="rowDaunTon" class="text-xs text-slate-400 font-semibold w-24 text-right hidden md:inline">0.762 ton/ha</span>
+                <span id="rowDaunGram" class="text-xs font-extrabold text-slate-800 font-mono whitespace-nowrap ml-2 text-right">76.18 g BK/m²</span>
+                <span id="rowDaunTon" class="text-xs text-slate-400 font-semibold w-28 whitespace-nowrap text-right hidden md:inline">0.762 ton BK/ha</span>
               </div>
             </div>
 
@@ -592,8 +589,8 @@
                 <span id="badgeStatusBatang" class="bg-brand-softAmber text-brand-amberText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
                   Kokoh
                 </span>
-                <span id="rowBatangGram" class="text-xs font-extrabold text-slate-800 font-mono w-14 sm:w-16 text-right">127.75 g</span>
-                <span id="rowBatangTon" class="text-xs text-slate-400 font-semibold w-24 text-right hidden md:inline">1.277 ton/ha</span>
+                <span id="rowBatangGram" class="text-xs font-extrabold text-slate-800 font-mono whitespace-nowrap ml-2 text-right">127.75 g BK/m²</span>
+                <span id="rowBatangTon" class="text-xs text-slate-400 font-semibold w-28 whitespace-nowrap text-right hidden md:inline">1.277 ton BK/ha</span>
               </div>
             </div>
 
@@ -614,8 +611,8 @@
                 <span id="badgeStatusAkar" class="bg-brand-softMint text-brand-mintText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
                   Sehat
                 </span>
-                <span id="rowAkarGram" class="text-xs font-extrabold text-slate-800 font-mono w-14 sm:w-16 text-right">25.35 g</span>
-                <span id="rowAkarTon" class="text-xs text-slate-400 font-semibold w-24 text-right hidden md:inline">0.254 ton/ha</span>
+                <span id="rowAkarGram" class="text-xs font-extrabold text-slate-800 font-mono whitespace-nowrap ml-2 text-right">25.35 g BK/m²</span>
+                <span id="rowAkarTon" class="text-xs text-slate-400 font-semibold w-28 whitespace-nowrap text-right hidden md:inline">0.254 ton BK/ha</span>
               </div>
             </div>
 
@@ -674,11 +671,11 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
           <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Distribusi Bobot Kering Organ (g BK / tanaman)</h3>
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Distribusi Bobot Kering Organ (g BK/m²)</h3>
             <div class="h-64 sm:h-72">
               <canvas id="chartBiomassaDetail" aria-describedby="chartBiomassaDetailCaption"></canvas>
             </div>
-            <p id="chartBiomassaDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap garis menunjukkan bobot kering satu bagian tanaman, dalam gram per tanaman, dari hari ke hari.</p>
+            <p id="chartBiomassaDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap garis menunjukkan bobot kering satu bagian tanaman, dalam gram bobot kering per meter persegi, dari hari ke hari.</p>
           </div>
 
           <div class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
@@ -686,8 +683,22 @@
             <div class="h-64 sm:h-72">
               <canvas id="chartLAIDetail" aria-describedby="chartLAIDetailCaption"></canvas>
             </div>
+            <p id="laiCheck" class="mt-3 text-sm font-semibold text-brand-teal"></p>
             <p id="chartLAIDetailCaption" class="mt-2 text-xs leading-relaxed text-slate-600">LAI sebesar 2 berarti ada 2 m² luas daun untuk setiap 1 m² permukaan tanah.</p>
           </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <section class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Radiasi Masuk dan Intersepsi Tajuk</h3>
+            <div class="h-64 sm:h-72">
+              <canvas id="chartRadiasiBiomassa" aria-describedby="radiasiBiomassaCaption"></canvas>
+            </div>
+            <p id="radiasiBiomassaCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Qint adalah radiasi yang ditangkap tajuk. Qint pada HST 1 belum dihitung karena hari tersebut dipakai untuk inisialisasi model.</p>
+          </section>
+          <section class="bg-white border border-slate-100 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Persentase Bobot Kering Organ Saat Panen</h3>
+            <dl id="harvestBiomassShares" class="space-y-2 text-xs"></dl>
+          </section>
         </div>
         <section class="bg-white border border-slate-100 rounded-2xl p-4 sm:p-5 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900">Fase Pertumbuhan Tomat</h3>
@@ -806,7 +817,7 @@
             </div>
 
             <div class="p-3 sm:p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60">
-              <span class="text-slate-400 font-semibold text-[10px] sm:text-[11px]">Hasil Buah (ton BK/ha)</span>
+              <span class="text-slate-400 font-semibold text-[10px] sm:text-[11px]">Buah segar (ton/ha)</span>
               <p id="compBuah" class="text-base sm:text-lg font-extrabold font-mono text-rose-600 mt-0.5 sm:mt-1">0.296</p>
               <p id="compBuahDelta" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5 truncate">Sama dengan baseline</p>
             </div>
@@ -833,7 +844,7 @@
           <div class="h-60 sm:h-72 w-full">
             <canvas id="chartSkenarioKomparasi" aria-describedby="chartSkenarioKomparasiCaption"></canvas>
           </div>
-          <p id="chartSkenarioKomparasiCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Bandingkan garis utuh (skenario) dengan garis putus-putus (cuaca awal) pada hari yang sama untuk melihat perubahan hasil buah (ton bobot kering/ha) dan indeks luas daun (LAI).</p>
+          <p id="chartSkenarioKomparasiCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Bandingkan garis utuh (skenario) dengan garis putus-putus (cuaca awal) pada hari yang sama untuk melihat perubahan hasil buah (ton segar/ha) dan indeks luas daun (LAI).</p>
         </div>
 
       </div>
@@ -841,78 +852,53 @@
       <!-- ==================== TAB 5: VALIDASI DATA RIIL ==================== -->
       <div id="tab-validasi" class="tab-pane hidden space-y-5 sm:space-y-6">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Validasi Model vs Data Observasi Riil</h2>
-          <p class="text-xs text-slate-500 font-medium">Komparasi nilai simulasi terhadap rentang data lapangan (*Sheet DATA BIOMASSA*) & data statistik daerah.</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Data Pembanding</h2>
         </div>
-
-        <!-- Visual Comparison Chart -->
-        <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Komparasi Visual: Biomassa Model vs Target Lapangan (g/tanaman)</h3>
-            <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl border border-slate-200/60 font-mono">
-              DATA BIOMASSA
-            </span>
+        <section id="calibrationPanel" hidden class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap justify-between gap-3 items-center">
+            <h3 class="text-sm font-bold text-slate-900">Evaluasi buah segar terhadap BPS</h3>
+            <select id="calibrationSite" aria-label="Kabupaten evaluasi" onchange="renderCalibration()" class="text-xs font-semibold rounded-lg border border-slate-200 p-2">
+              <option>Garut</option><option>Bogor</option>
+            </select>
           </div>
-          <div class="h-60 sm:h-72 w-full">
-            <canvas id="chartValidasiBiomassa" aria-describedby="chartValidasiBiomassaCaption"></canvas>
+          <p class="text-xs leading-relaxed text-slate-600">Kalibrasi menggunakan 2015–2021. Evaluasi historis menggunakan 2022–2024, tiga tahun per kabupaten. Angka ini memakai parameter baku dan cuaca asli, terpisah dari skenario aktif.</p>
+          <div class="h-64"><canvas id="annualComparison" aria-label="Produktivitas BPS dan hasil simulasi menurut tahun tanam"></canvas></div>
+          <p class="text-xs text-slate-600 leading-relaxed">Estimasi tahunan merata-ratakan hasil empat tanggal tanam (1 Januari, April, Juli dan Oktober) dengan bobot sama. Musim Oktober bisa melewati tahun kalender. BPS merangkum seluruh panen kabupaten. Perbandingan April mengikuti tanggal tanam di Colab.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs whitespace-nowrap text-slate-700">
+              <caption class="text-left text-slate-900 font-bold pb-2">Galat hasil segar 2022–2024</caption>
+              <thead class="bg-slate-50"><tr><th class="p-2 text-left">Model</th><th class="p-2">RMSE</th><th class="p-2">NRMSE</th><th class="p-2">MAE</th><th class="p-2">Bias</th></tr></thead>
+              <tbody id="calibrationMetrics" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
-          <p id="chartValidasiBiomassaCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Untuk tiap organ, bandingkan batang hasil simulasi dengan batas bawah dan atas acuan dalam gram per tanaman.</p>
-        </div>
-
-        <!-- Evaluation Summary Cards & Scientific Notes -->
+          <p class="text-xs text-slate-600">Galat dalam ton/ha. NRMSE dihitung terhadap rata-rata BPS. Bias positif berarti simulasi terlalu tinggi.</p>
+          <details class="text-xs text-slate-600 leading-relaxed">
+            <summary class="cursor-pointer font-bold text-brand-teal">Asumsi, sensitivitas dan referensi lapang</summary>
+            <div class="space-y-2 mt-3">
+              <p id="calibrationSensitivity"></p>
+              <p>Buah segar dihitung dari bobot kering buah dibagi 0,06 sesuai asumsi Colab. Model lama dan baru memakai konversi yang sama. Pembagian biomassa baru ke buah pada fase pematangan mengikuti parameter fase kelima (75%).</p>
+              <p>Asumsi awal tanah berada pada kapasitas lapang (0,343 m³/m³). Model mulai membatasi transpirasi setelah 40% air tersedia terkuras. <a class="underline" href="https://www.fao.org/4/x0490e/x0490e0e.htm" target="_blank" rel="noopener">FAO-56, Bab 8</a></p>
+              <p>LAI awal 0,016 berasal dari luas daun 59,47 cm² per bibit umur 30 hari dan asumsi 40 tanaman per 15 m². Bobot awal 0,82 g per bibit. Angka bibit dan kepadatan berasal dari dua studi berbeda. <a class="underline" href="https://revistas.chapingo.mx/horticultura/?articulo=2724&amp;numero=292&amp;section=articles&amp;subsec=issues" target="_blank" rel="noopener">Studi bibit, Tabel 3</a></p>
+              <p>Di Cisurupan, Garut, luas daun rata-rata 1.473,1 cm² per tanaman pada 9 minggu setara LAI 0,393. Lokasi, musim dan varietas berbeda. Satu umur pengamatan hanya memberi pembanding awal. <a class="underline" href="https://media.neliti.com/media/publications/80891-ID-respons-tanaman-tomat-terhadap-penggunaa.pdf#page=5" target="_blank" rel="noopener">Gunadi dan Subhan, Tabel 3–4</a></p>
+              <p>Studi tomat lapang di Florida melaporkan RUE rata-rata 1,05 g BK/MJ dan alokasi sekitar 70% ke buah selama pembesaran. Definisi RUE dan kondisi budidaya perlu disamakan sebelum membandingkan koefisien. <a class="underline" href="https://doi.org/10.2134/agronj2000.921152x" target="_blank" rel="noopener">Scholberg dkk.</a></p>
+            </div>
+          </details>
+        </section>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-          <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Evaluasi Kuantitatif Rentang Lapangan</h3>
-            
-            <div class="space-y-2.5 text-xs">
-              <div class="p-3 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
-                <div>
-                  <span class="font-bold text-slate-800">Daun</span>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400">Target: 152,1 - 177,2 g</p>
-                </div>
-                <div class="text-right">
-                  <span id="valDaunSim" class="font-bold font-mono text-brand-teal text-xs sm:text-sm">-</span>
-                  <p id="valDaunStatus" class="text-[9px] sm:text-[10px] font-bold text-slate-400">Mengevaluasi...</p>
-                </div>
-              </div>
-              <div class="p-3 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
-                <div>
-                  <span class="font-bold text-slate-800">Batang</span>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400">Target: 88,6 - 112,2 g</p>
-                </div>
-                <div class="text-right">
-                  <span id="valBatangSim" class="font-bold font-mono text-brand-teal text-xs sm:text-sm">-</span>
-                  <p id="valBatangStatus" class="text-[9px] sm:text-[10px] font-bold text-slate-400">Mengevaluasi...</p>
-                </div>
-              </div>
-              <div class="p-3 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
-                <div>
-                  <span class="font-bold text-slate-800">Buah</span>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400">Target: 217,5 - 249,8 g</p>
-                </div>
-                <div class="text-right">
-                  <span id="valBuahSim" class="font-bold font-mono text-brand-teal text-xs sm:text-sm">-</span>
-                  <p id="valBuahStatus" class="text-[9px] sm:text-[10px] font-bold text-slate-400">Mengevaluasi...</p>
-                </div>
-              </div>
-              <div class="p-3 bg-slate-50/80 rounded-2xl flex justify-between items-center border border-slate-100">
-                <div>
-                  <span class="font-bold text-slate-800">Akar</span>
-                  <p class="text-[10px] sm:text-[11px] text-slate-400">Target: 0,009 - 0,352 g</p>
-                </div>
-                <div class="text-right">
-                  <span id="valAkarSim" class="font-bold font-mono text-brand-teal text-xs sm:text-sm">-</span>
-                  <p id="valAkarStatus" class="text-[9px] sm:text-[10px] font-bold text-slate-400">Mengevaluasi...</p>
-                </div>
-              </div>
-            </div>
+          <section class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Bobot Kering Organ Saat Panen (g BK/m²)</h3>
+            <p id="validationBiomassStatus" class="text-xs text-slate-500" role="status">Jalankan simulasi untuk melihat bobot organ.</p>
+            <dl id="validationBiomass" class="space-y-2 text-xs"></dl>
+          </section>
+          <section class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rentang Acuan di Workbook</h3>
+            <p class="text-xs text-slate-600">Sumber pengamatan, umur tanaman, dan basis satuan pada sheet DATA BIOMASSA belum terverifikasi. Evaluasi bobot organ memerlukan acuan pada umur dan basis satuan yang sama.</p>
+            <p id="biomassReferenceStatus" class="text-xs text-slate-500" role="status"></p>
+            <dl id="biomassReferences" class="space-y-2 text-xs"></dl>
+          </section>
+        </div>
 
-            <!-- Academic Note for Presentation -->
-            <div class="mt-3 p-3 bg-emerald-50/70 border border-emerald-100 rounded-2xl text-[10px] sm:text-[11px] text-slate-600 leading-relaxed">
-              Hasil simulasi dinyatakan dalam bobot kering. Perbandingan akurasi memerlukan pengamatan dengan satuan, lokasi, dan periode yang sepadan.
-            </div>
-          </div>
-
+        <div class="space-y-5 sm:space-y-6">
           <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Produktivitas Tomat Tahunan Garut dan Bogor</h3>
             <p id="productivityStatus" class="mt-2 text-xs text-slate-500" role="status"></p>
@@ -948,7 +934,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tabel Hasil Simulasi Harian</h2>
-            <p class="text-xs text-slate-500 font-medium">Output 44 parameter biofisik tanaman dan iklim per HST.</p>
+            <p class="text-xs text-slate-500 font-medium">Output parameter biofisik tanaman dan iklim per HST.</p>
           </div>
           <div class="flex space-x-2">
             <button onclick="downloadExport('excel')" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3.5 rounded-xl shadow-sm flex items-center justify-center space-x-1.5 transition">
@@ -1001,10 +987,11 @@
                   <th class="py-2.5 px-3">Tanggal</th>
                   <th class="py-2.5 px-3">Fase</th>
                   <th class="py-2.5 px-3">LAI</th>
-                  <th class="py-2.5 px-3">Buah (t/ha)</th>
-                  <th class="py-2.5 px-3">Daun (g)</th>
-                  <th class="py-2.5 px-3">Batang (g)</th>
-                  <th class="py-2.5 px-3">Akar (g)</th>
+                  <th class="py-2.5 px-3">Buah segar (ton/ha)</th>
+                  <th class="py-2.5 px-3">Buah (ton BK/ha)</th>
+                  <th class="py-2.5 px-3">Daun (g BK/m²)</th>
+                  <th class="py-2.5 px-3">Batang (g BK/m²)</th>
+                  <th class="py-2.5 px-3">Akar (g BK/m²)</th>
                   <th class="py-2.5 px-3">KAT (%)</th>
                   <th class="py-2.5 px-3">WDF</th>
                   <th class="py-2.5 px-3">CH (mm)</th>
@@ -1089,10 +1076,10 @@
                       <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Radiation Use Efficiency</span>
                       <span class="font-mono text-[9px] sm:text-[10px] font-bold text-brand-teal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">RUE</span>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Efisiensi konversi radiasi surya ke biomassa</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Koefisien efektif sebelum respirasi (kalibrasi BPS)</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
-                    <input type="number" id="param_rue" value="1.05" step="0.01" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <input type="number" id="param_rue" value="{{rue}}" step="any" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
                     <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">g/MJ</span>
                   </div>
                 </div>
@@ -1119,10 +1106,10 @@
                       <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Respirasi Pertumbuhan</span>
                       <span class="font-mono text-[9px] sm:text-[10px] font-bold text-brand-teal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">kg</span>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Fraksi sintesis bahan struktural jaringan baru</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Dashboard memakai 0,30 untuk respirasi pertumbuhan, setara dengan efisiensi pertumbuhan 0,70 di Colab.</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
-                    <input type="number" id="param_kg" value="0.70" step="0.05" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <input type="number" id="param_kg" value="0.30" step="0.05" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
                     <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">-</span>
                   </div>
                 </div>
@@ -1364,7 +1351,7 @@
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Kondisi kelembaban tanah saat tanam (HST 0)</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
-                    <input type="number" id="param_KATawal" value="0.13" step="0.01" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <input type="number" id="param_KATawal" value="0.343" step="0.001" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
                     <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">fraksi</span>
                   </div>
                 </div>
@@ -1376,7 +1363,7 @@
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Luas daun bibit per luas lahan saat HST 1</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
-                    <input type="number" id="param_LAI_awal" value="1.2" step="0.1" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <input type="number" id="param_LAI_awal" value="0.016" step="0.001" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
                     <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">m²/m²</span>
                   </div>
                 </div>
@@ -1393,7 +1380,7 @@
           <div class="flex items-center space-x-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <span class="text-slate-600 font-semibold">Hasil Model Terkini:</span>
-            <span id="paramResultPreview" class="font-bold text-brand-teal font-mono">0.296 ton BK/ha • 110 HST</span>
+            <span id="paramResultPreview" class="font-bold text-brand-teal font-mono">—</span>
           </div>
           <button onclick="switchTab('overview')" class="text-brand-teal font-bold hover:underline text-xs flex items-center space-x-1">
             <span>Buka Halaman Grafik & Hasil Lengkap →</span>
@@ -1611,7 +1598,7 @@
         <ul class="list-disc pl-4 space-y-1.5 text-slate-700 font-medium">
           <li><b>Satuan Panas (Thermal Units):</b> Model berpindah fase saat akumulasi panas harian di atas suhu dasar mencapai ambang fase. Suhu dasar bawaan adalah 10 °C.</li>
           <li><b>Evapotranspirasi & Neraca Air:</b> Kombinasi standar FAO-56 Penman-Monteith untuk ETo dan model Ritchie dua-tahap untuk evaporasi tanah aktual serta faktor cekaman air (WDF).</li>
-          <li><b>Asimilasi Radiasi (Monteith RUE):</b> Penangkapan radiasi aktif fotosintesis oleh kanopi daun dengan koreksi cekaman air harian.</li>
+          <li><b>Asimilasi Radiasi (Monteith RUE):</b> Penangkapan radiasi surya oleh tajuk dengan koreksi cekaman air harian.</li>
           <li><b>Respirasi & Alokasi Karbon:</b> Respirasi pertumbuhan (kg) dan respirasi pemeliharaan (km Q10) suhu-responsif dengan alokasi partisi biomassa organ.</li>
         </ul>
 
@@ -1878,8 +1865,8 @@
     function setMainChartMetric(metric, btn) {
       currentMainMetric = metric;
       const descriptions = {
-        buah: 'Garis menunjukkan hasil buah sepanjang hari setelah tanam (HST), dalam ton bobot kering per hektare.',
-        biomassa: 'Tiap garis menunjukkan berat kering bagian tanaman, dalam gram per tanaman, dari hari ke hari.',
+        buah: 'Estimasi buah segar per hari setelah tanam (HST) menggunakan asumsi bahan kering buah 6%.',
+        biomassa: 'Tiap garis menunjukkan berat kering bagian tanaman, dalam gram bobot kering per meter persegi, dari hari ke hari.',
         lai: 'LAI sebesar 2 berarti ada 2 m² luas daun untuk setiap 1 m² permukaan tanah.',
         neraca: 'Kadar air tanah 20% berarti air mengisi sekitar seperlima volume tanah.',
         hujan: 'Tiap batang menunjukkan jumlah hujan dalam mm pada hari itu, dengan 0 mm berarti hari kering.'
@@ -1896,9 +1883,9 @@
     function resetDefaultParameters() {
       document.getElementById('param_k').value = 0.67;
       document.getElementById('param_sla').value = 203;
-      document.getElementById('param_rue').value = 1.05;
+      document.getElementById('param_rue').value = document.getElementById('param_rue').defaultValue;
       document.getElementById('param_tb').value = 10;
-      document.getElementById('param_kg').value = 0.70;
+      document.getElementById('param_kg').value = 0.30;
       document.getElementById('param_km').value = 0.00042;
       document.getElementById('param_tu1').value = 324;
       document.getElementById('param_tu2').value = 250;
@@ -1911,10 +1898,11 @@
       document.getElementById('param_U').value = 8.0;
       document.getElementById('param_alpha').value = 3.5;
       document.getElementById('param_runoff').value = 0.15;
-      document.getElementById('param_Alt').value = 717;
-      document.getElementById('param_Lat').value = -7.3895;
-      document.getElementById('param_KATawal').value = 0.13;
-      document.getElementById('param_LAI_awal').value = 1.2;
+      const isBogor = document.getElementById('datasetSource').value === 'bogor';
+      document.getElementById('param_Alt').value = isBogor ? 260 : 717;
+      document.getElementById('param_Lat').value = isBogor ? -6.595 : -7.3895;
+      document.getElementById('param_KATawal').value = 0.343;
+      document.getElementById('param_LAI_awal').value = 0.016;
       runSimulation();
     }
 
@@ -1968,9 +1956,9 @@
       const params = {
         k: parseFloat(document.getElementById('param_k')?.value || 0.67),
         sla: parseFloat(document.getElementById('param_sla')?.value || 203),
-        rue: parseFloat(document.getElementById('param_rue')?.value || 1.05),
+        rue: parseFloat(document.getElementById('param_rue').value || document.getElementById('param_rue').defaultValue),
         tb: parseFloat(document.getElementById('param_tb')?.value || 10),
-        kg: parseFloat(document.getElementById('param_kg')?.value || 0.70),
+        kg: parseFloat(document.getElementById('param_kg')?.value || 0.30),
         km: parseFloat(document.getElementById('param_km')?.value || 0.00042),
         tu1: parseFloat(document.getElementById('param_tu1')?.value || 324),
         tu2: parseFloat(document.getElementById('param_tu2')?.value || 250),
@@ -1985,8 +1973,8 @@
         runoff_frac: parseFloat(document.getElementById('param_runoff')?.value || 0.15),
         Alt: parseFloat(document.getElementById('param_Alt')?.value || 717),
         Lat: parseFloat(document.getElementById('param_Lat')?.value || -7.3895),
-        KATawal: parseFloat(document.getElementById('param_KATawal')?.value || 0.13),
-        LAI_awal: parseFloat(document.getElementById('param_LAI_awal')?.value || 1.2)
+        KATawal: parseFloat(document.getElementById('param_KATawal')?.value || 0.343),
+        LAI_awal: parseFloat(document.getElementById('param_LAI_awal')?.value || 0.016)
       };
 
       try {
@@ -2006,11 +1994,11 @@
         updateUI(data);
 
         const s = data.summary;
-        showToast(`Model Berhasil Dijalankan! Panen: ${s.prod_buah_ton_ha.toFixed(3)} ton/ha (${s.hst_panen} HST)`);
+        showToast(`Model Berhasil Dijalankan! Panen: ${s.buah_segar_ton_ha.toFixed(3)} ton segar/ha (${s.hst_panen} HST)`);
 
         const prevEl = document.getElementById('paramResultPreview');
         if (prevEl) {
-          prevEl.textContent = `${s.prod_buah_ton_ha.toFixed(3)} ton BK/ha • ${s.hst_panen} HST`;
+          prevEl.textContent = `${s.buah_segar_ton_ha.toFixed(3)} ton segar/ha • ${s.hst_panen} HST`;
         }
 
         if (switchToTab) {
@@ -2039,34 +2027,22 @@
       document.getElementById('periodText').textContent = `HST 1 (${d.Tanggal[0]}) - HST ${s.hst_panen} (${s.tanggal_panen})`;
       
       // Floating KPI Badge
-      document.getElementById('kpiBuahValue').innerHTML = `${s.prod_buah_ton_ha.toFixed(3)} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ton BK/ha</span>`;
-      document.getElementById('kpiBuahSubtitle').textContent = 'Produksi Buah Masak';
+      document.getElementById('kpiBuahValue').innerHTML = `${s.buah_segar_ton_ha.toFixed(3)} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ton segar/ha</span>`;
+      document.getElementById('kpiBuahSubtitle').textContent = 'Estimasi buah segar';
 
       // Organ Rows
-      document.getElementById('rowBuahGram').textContent = s.biomassa_buah_g.toFixed(2) + ' g';
-      document.getElementById('rowBuahTon').textContent = s.prod_buah_ton_ha.toFixed(3) + ' ton/ha';
+      document.getElementById('rowBuahGram').textContent = s.biomassa_buah_g.toFixed(2) + ' g BK/m²';
+      document.getElementById('rowBuahTon').textContent = s.prod_buah_ton_ha.toFixed(3) + ' ton BK/ha';
 
-      document.getElementById('rowDaunGram').textContent = s.biomassa_daun_g.toFixed(2) + ' g';
-      document.getElementById('rowDaunTon').textContent = s.prod_daun_ton_ha.toFixed(3) + ' ton/ha';
+      document.getElementById('rowDaunGram').textContent = s.biomassa_daun_g.toFixed(2) + ' g BK/m²';
+      document.getElementById('rowDaunTon').textContent = s.prod_daun_ton_ha.toFixed(3) + ' ton BK/ha';
       document.getElementById('badgeLAI').textContent = 'LAI ' + s.lai_maks.toFixed(2);
 
-      document.getElementById('rowBatangGram').textContent = s.biomassa_batang_g.toFixed(2) + ' g';
-      document.getElementById('rowBatangTon').textContent = s.prod_batang_ton_ha.toFixed(3) + ' ton/ha';
+      document.getElementById('rowBatangGram').textContent = s.biomassa_batang_g.toFixed(2) + ' g BK/m²';
+      document.getElementById('rowBatangTon').textContent = s.prod_batang_ton_ha.toFixed(3) + ' ton BK/ha';
 
-      document.getElementById('rowAkarGram').textContent = s.biomassa_akar_g.toFixed(2) + ' g';
-      document.getElementById('rowAkarTon').textContent = s.prod_akar_ton_ha.toFixed(3) + ' ton/ha';
-
-      // Dynamic Organ Status Badges
-      const bBuah = document.getElementById('badgeStatusBuah');
-      if (bBuah) {
-        if (s.prod_buah_ton_ha >= 0.25) {
-          bBuah.className = 'bg-brand-softMint text-brand-mintText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full';
-          bBuah.textContent = 'Optimal';
-        } else {
-          bBuah.className = 'bg-brand-softAmber text-brand-amberText text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full';
-          bBuah.textContent = 'Terbatas Air';
-        }
-      }
+      document.getElementById('rowAkarGram').textContent = s.biomassa_akar_g.toFixed(2) + ' g BK/m²';
+      document.getElementById('rowAkarTon').textContent = s.prod_akar_ton_ha.toFixed(3) + ' ton BK/ha';
 
       // Dynamic Water Balance Card
       document.getElementById('cardWDFVal').textContent = s.rata_wdf.toFixed(3);
@@ -2100,9 +2076,9 @@
       document.getElementById('compHSTDelta').textContent = diffHST === 0 ? 'Sama dengan baseline' : (diffHST > 0 ? `+${diffHST} hari (terlambat)` : `${diffHST} hari (panen maju)`);
       document.getElementById('compHSTDelta').className = diffHST === 0 ? 'text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5 truncate' : (diffHST < 0 ? 'text-[10px] sm:text-[11px] font-bold text-amber-600 mt-0.5 truncate' : 'text-[10px] sm:text-[11px] font-bold text-blue-600 mt-0.5 truncate');
 
-      document.getElementById('compBuah').textContent = `${s.prod_buah_ton_ha.toFixed(3)} t/ha`;
-      const diffBuah = s.prod_buah_ton_ha - base.prod_buah_ton_ha;
-      document.getElementById('compBuahDelta').textContent = diffBuah === 0 ? 'Sama dengan baseline' : (diffBuah > 0 ? `+${diffBuah.toFixed(3)} ton/ha (naik)` : `${diffBuah.toFixed(3)} ton/ha (turun)`);
+      document.getElementById('compBuah').textContent = `${s.buah_segar_ton_ha.toFixed(3)} ton segar/ha`;
+      const diffBuah = s.buah_segar_ton_ha - base.buah_segar_ton_ha;
+      document.getElementById('compBuahDelta').textContent = diffBuah === 0 ? 'Sama dengan baseline' : (diffBuah > 0 ? `+${diffBuah.toFixed(3)} ton segar/ha (naik)` : `${diffBuah.toFixed(3)} ton segar/ha (turun)`);
       document.getElementById('compBuahDelta').className = diffBuah === 0 ? 'text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5 truncate' : (diffBuah > 0 ? 'text-[10px] sm:text-[11px] font-bold text-emerald-600 mt-0.5 truncate' : 'text-[10px] sm:text-[11px] font-bold text-rose-600 mt-0.5 truncate');
 
       // compETa & Delta
@@ -2157,11 +2133,11 @@
       }
       const shift = summary.hst_panen - baseline.hst_panen;
       const harvest = shift === 0 ? 'umur panen sama' : 'panen bergeser ' + Math.abs(shift) + ' HST';
-      if (baseline.prod_buah_ton_ha === 0) {
+      if (baseline.buah_segar_ton_ha === 0) {
         status.textContent = 'Persentase perubahan hasil tidak tersedia karena hasil baseline nol • ' + harvest;
         return;
       }
-      const change = 100 * (summary.prod_buah_ton_ha / baseline.prod_buah_ton_ha - 1);
+      const change = 100 * (summary.buah_segar_ton_ha / baseline.buah_segar_ton_ha - 1);
       const rounded = Number(change.toFixed(2));
       const impact = Math.abs(rounded) >= Number(limit.value) ? 'mencapai ambang' : 'di bawah ambang';
       status.textContent = 'Hasil buah ' + (rounded > 0 ? '+' : '') + rounded + '% (' + impact + ') • ' + harvest;
@@ -2181,14 +2157,14 @@
       let datasets = [];
 
       if (currentMainMetric === 'buah') {
-        const values = sampledIndices.map(i => daily.ProdBuah_tonBK_ha[i]);
-        const highlightIndex = sampledIndices.length - 2;
+        const values = sampledIndices.map(i => daily.BuahSegar_ton_ha[i]);
+        const highlightIndex = sampledIndices.length - 1;
         const bgColors = values.map((_, i) => i === highlightIndex ? '#FCD34D' : '#BAE6FD');
         const hoverColors = values.map((_, i) => i === highlightIndex ? '#FBBF24' : '#7DD3FC');
 
         datasets = [{
           type: 'bar',
-          label: 'Buah (ton BK/ha)',
+          label: 'Buah segar (ton/ha)',
           data: values,
           backgroundColor: bgColors,
           hoverBackgroundColor: hoverColors,
@@ -2198,9 +2174,9 @@
         }];
       } else if (currentMainMetric === 'biomassa') {
         datasets = [
-          { type: 'line', label: 'Buah (g)', data: sampledIndices.map(i => daily.Buah[i]), borderColor: '#F43F5E', borderWidth: 2.5, pointRadius: 2, tension: 0.3 },
-          { type: 'line', label: 'Daun (g)', data: sampledIndices.map(i => daily.Daun[i]), borderColor: '#10B981', borderWidth: 2.2, pointRadius: 0, tension: 0.3 },
-          { type: 'line', label: 'Batang (g)', data: sampledIndices.map(i => daily.Batang[i]), borderColor: '#0284C7', borderWidth: 2.2, pointRadius: 0, tension: 0.3 }
+          { type: 'line', label: 'Buah (g BK/m²)', data: sampledIndices.map(i => daily.Buah[i]), borderColor: '#F43F5E', borderWidth: 2.5, pointRadius: 2, tension: 0.3 },
+          { type: 'line', label: 'Daun (g BK/m²)', data: sampledIndices.map(i => daily.Daun[i]), borderColor: '#10B981', borderWidth: 2.2, pointRadius: 0, tension: 0.3 },
+          { type: 'line', label: 'Batang (g BK/m²)', data: sampledIndices.map(i => daily.Batang[i]), borderColor: '#0284C7', borderWidth: 2.2, pointRadius: 0, tension: 0.3 }
         ];
       } else if (currentMainMetric === 'lai') {
         datasets = [{
@@ -2260,6 +2236,28 @@
     // Detail Charts for Biomassa Tab
     let chartBiomassaInst = null;
     let chartLAIInst = null;
+    let chartRadiasiBiomassaInst = null;
+    const biomassOrgans = [
+      { name: 'Daun', summaryKey: 'biomassa_daun_g' },
+      { name: 'Batang', summaryKey: 'biomassa_batang_g' },
+      { name: 'Buah', summaryKey: 'biomassa_buah_g' },
+      { name: 'Akar', summaryKey: 'biomassa_akar_g' }
+    ];
+
+    function renderOrganValues(list, formatValue) {
+      list.replaceChildren(...biomassOrgans.map(organ => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3';
+        const name = document.createElement('dt');
+        name.className = 'font-bold text-slate-800';
+        name.textContent = organ.name;
+        const value = document.createElement('dd');
+        value.className = 'font-mono font-semibold text-brand-teal';
+        value.textContent = formatValue(organ);
+        row.append(name, value);
+        return row;
+      }));
+    }
 
     function renderBiomassaDetail() {
       if (!currentSimulation) return;
@@ -2286,10 +2284,10 @@
         data: {
           labels: d.HST.map(h => 'H' + h),
           datasets: [
-            { label: 'Buah (g)', data: d.Buah, borderColor: '#F43F5E', borderWidth: 2, pointRadius: 0, tension: 0.3 },
-            { label: 'Daun (g)', data: d.Daun, borderColor: '#10B981', borderWidth: 2, pointRadius: 0, tension: 0.3 },
-            { label: 'Batang (g)', data: d.Batang, borderColor: '#0284C7', borderWidth: 2, pointRadius: 0, tension: 0.3 },
-            { label: 'Akar (g)', data: d.Akar, borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.3 }
+            { label: 'Buah (g BK/m²)', data: d.Buah, borderColor: '#F43F5E', borderWidth: 2, pointRadius: 0, tension: 0.3 },
+            { label: 'Daun (g BK/m²)', data: d.Daun, borderColor: '#10B981', borderWidth: 2, pointRadius: 0, tension: 0.3 },
+            { label: 'Batang (g BK/m²)', data: d.Batang, borderColor: '#0284C7', borderWidth: 2, pointRadius: 0, tension: 0.3 },
+            { label: 'Akar (g BK/m²)', data: d.Akar, borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.3 }
           ]
         },
         options: {
@@ -2301,6 +2299,10 @@
         }
       });
 
+      const day63 = d.HST.indexOf(63);
+      const laiCheck = document.getElementById('laiCheck');
+      laiCheck.textContent = day63 < 0 ? '' : 'LAI simulasi HST 63 sebesar ' + d.LAI[day63].toFixed(3) +
+        '. Acuan Cisurupan pada 9 minggu sekitar 0,393 (studi terpisah).';
       const ctxLai = document.getElementById('chartLAIDetail').getContext('2d');
       if (chartLAIInst) chartLAIInst.destroy();
       chartLAIInst = new Chart(ctxLai, {
@@ -2317,6 +2319,31 @@
           plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
         }
       });
+
+      const ctxRadiasi = document.getElementById('chartRadiasiBiomassa');
+      if (chartRadiasiBiomassaInst) chartRadiasiBiomassaInst.destroy();
+      chartRadiasiBiomassaInst = new Chart(ctxRadiasi, {
+        type: 'line',
+        data: {
+          labels: d.HST.map(h => 'H' + h),
+          datasets: [
+            { label: 'Radiasi masuk (Rs)', data: d.Radiasi, borderColor: '#D97706', pointRadius: 0 },
+            { label: 'Intersepsi tajuk (Qint)', data: d.Qint.map((value, i) => i === 0 ? null : value), borderColor: '#059669', pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'MJ/m²/hari' } } }
+        }
+      });
+
+      const summary = currentSimulation.summary;
+      const total = biomassOrgans.reduce((sum, { summaryKey }) => sum + summary[summaryKey], 0);
+      renderOrganValues(document.getElementById('harvestBiomassShares'), ({ summaryKey }) => (
+        total > 0 ? (100 * summary[summaryKey] / total).toFixed(1) + '%' : '—'
+      ));
     }
 
     // Detail Charts for Neraca Air Tab
@@ -2394,16 +2421,16 @@
           labels: labels,
           datasets: [
             {
-              label: 'Buah (Skenario)',
-              data: d.ProdBuah_tonBK_ha,
+              label: 'Buah segar (skenario, ton/ha)',
+              data: d.BuahSegar_ton_ha,
               borderColor: '#F43F5E',
               borderWidth: 2.5,
               tension: 0.3,
               pointRadius: 0
             },
             {
-              label: 'Buah (Baseline)',
-              data: baseDaily?.Buah ?? d.ProdBuah_tonBK_ha,
+              label: 'Buah segar (baseline, ton/ha)',
+              data: baseDaily?.BuahSegar ?? d.BuahSegar_ton_ha,
               borderColor: '#94A3B8',
               borderWidth: 2,
               borderDash: [5, 5],
@@ -2412,6 +2439,7 @@
             },
             {
               label: 'LAI (Skenario)',
+              yAxisID: 'lai',
               data: d.LAI,
               borderColor: '#10B981',
               borderWidth: 2,
@@ -2420,6 +2448,7 @@
             },
             {
               label: 'LAI (Baseline)',
+              yAxisID: 'lai',
               data: baseDaily?.LAI ?? d.LAI,
               borderColor: '#CBD5E1',
               borderWidth: 1.5,
@@ -2437,93 +2466,98 @@
           },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 9 } } },
-            y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 9 } } }
+            lai: { position: 'right', beginAtZero: true, title: { display: true, text: 'LAI' }, grid: { drawOnChartArea: false } },
+            y: { title: { display: true, text: 'ton segar/ha' }, grid: { color: '#F1F5F9' }, ticks: { font: { size: 9 } } }
           }
         }
       });
     }
 
     // Validation Tab Data & Chart
-    let chartValidasiInst = null;
+    let calibrationReport = null;
+    let annualComparison = null;
+
+    function renderCalibration() {
+      if (!calibrationReport) return;
+      const location = document.getElementById('calibrationSite').value;
+      const { rows, metrics, sensitivity } = calibrationReport.sites[location];
+      const panel = document.getElementById('calibrationPanel');
+      panel.hidden = false;
+      const series = [
+        ['bps', 'BPS', '#334155'],
+        ['annualOld', 'Dashboard lama', '#D97706'],
+        ['annualNew', 'Kalibrasi', '#059669']
+      ];
+      if (annualComparison) annualComparison.destroy();
+      annualComparison = new Chart(document.getElementById('annualComparison'), {
+        type: 'line',
+        data: {
+          labels: rows.map(row => row.year),
+          datasets: series.map(([key, label, borderColor]) => ({
+            label, borderColor, data: rows.map(row => Number(row[key].toFixed(2)))
+          }))
+        },
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { beginAtZero: true, title: { display: true, text: 'ton segar/ha' } } }
+        }
+      });
+
+      const models = [
+        ['annualOld', 'Lama · 4 musim'], ['annualNew', 'Baru · 4 musim'],
+        ['old', 'Lama · April'], ['new', 'Baru · April'], ['colab', 'Colab · April']
+      ];
+      const number = value => value.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('calibrationMetrics').replaceChildren(...models.map(([key, label]) => {
+        const { rmse, nrmse, mae, bias } = metrics.test[key];
+        const row = document.createElement('tr');
+        if (key === 'annualNew') row.className = 'bg-emerald-50 font-bold text-brand-teal';
+        for (const text of [label, number(rmse), number(nrmse) + '%', number(mae), number(bias)]) {
+          const cell = row.insertCell();
+          cell.className = 'p-2 first:text-left';
+          cell.textContent = text;
+        }
+        return row;
+      }));
+      const effects = ['k', 'rue'].map(key =>
+        key.toUpperCase() + ' ' + number(sensitivity[key + '-10%']) + '% / ' + number(sensitivity[key + '+10%']) + '%'
+      );
+      document.getElementById('calibrationSensitivity').textContent =
+        'Koefisien RUE model sebelum respirasi sebesar ' + number(calibrationReport.rue) +
+        ' g/MJ diperoleh dari produktivitas dua kabupaten. Sensitivitas hasil rata-rata April 2022–2024 saat tiap parameter diturunkan dan dinaikkan 10% secara terpisah adalah ' +
+        effects.join(' dan ') + '. Nilai k dan RUE fisiologis masih perlu pengukuran lapang.';
+    }
+
     let chartProductivity = null;
     async function loadValidationData() {
+      if (currentSimulation) {
+        document.getElementById('validationBiomassStatus').textContent = '';
+        renderOrganValues(document.getElementById('validationBiomass'), organ => (
+          currentSimulation.summary[organ.summaryKey].toFixed(2) + ' g BK/m²'
+        ));
+      }
+
+      const referenceStatus = document.getElementById('biomassReferenceStatus');
       try {
         const res = await fetch('/api/validation');
+        if (!res.ok) throw new Error('Data pembanding gagal dimuat.');
         const data = await res.json();
-        
-        if (currentSimulation) {
-          const s = currentSimulation.summary;
-          document.getElementById('valDaunSim').textContent = s.biomassa_daun_g.toFixed(1) + ' g';
-          document.getElementById('valBatangSim').textContent = s.biomassa_batang_g.toFixed(1) + ' g';
-          document.getElementById('valBuahSim').textContent = s.biomassa_buah_g.toFixed(1) + ' g';
-          document.getElementById('valAkarSim').textContent = s.biomassa_akar_g.toFixed(1) + ' g';
 
-          // Status Badges
-          const setStat = (id, simVal, minVal, maxVal) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (simVal >= minVal && simVal <= maxVal) {
-              el.className = 'text-[9px] sm:text-[10px] font-bold text-emerald-600';
-              el.textContent = '✓ Masuk Rentang';
-            } else if (simVal < minVal) {
-              const diff = (((simVal - minVal) / minVal) * 100).toFixed(0);
-              el.className = 'text-[9px] sm:text-[10px] font-bold text-amber-600';
-              el.textContent = `${diff}% dari min`;
-            } else {
-              const diff = (((simVal - maxVal) / maxVal) * 100).toFixed(0);
-              el.className = 'text-[9px] sm:text-[10px] font-bold text-blue-600';
-              el.textContent = `+${diff}% dari max`;
-            }
-          };
-
-          setStat('valDaunStatus', s.biomassa_daun_g, 152.1, 177.2);
-          setStat('valBatangStatus', s.biomassa_batang_g, 88.6, 112.2);
-          setStat('valBuahStatus', s.biomassa_buah_g, 217.5, 249.8);
-          setStat('valAkarStatus', s.biomassa_akar_g, 0.009, 0.352);
-
-          // Render Grouped Bar Chart
-          const ctxVal = document.getElementById('chartValidasiBiomassa');
-          if (ctxVal) {
-            if (chartValidasiInst) chartValidasiInst.destroy();
-            chartValidasiInst = new Chart(ctxVal.getContext('2d'), {
-              type: 'bar',
-              data: {
-                labels: ['Daun', 'Batang', 'Buah', 'Akar'],
-                datasets: [
-                  {
-                    label: 'Simulasi Model (g)',
-                    data: [s.biomassa_daun_g, s.biomassa_batang_g, s.biomassa_buah_g, s.biomassa_akar_g],
-                    backgroundColor: '#0A594E',
-                    borderRadius: 4
-                  },
-                  {
-                    label: 'Observasi Min (g)',
-                    data: [152.1, 88.6, 217.5, 0.009],
-                    backgroundColor: '#BAE6FD',
-                    borderRadius: 4
-                  },
-                  {
-                    label: 'Observasi Max (g)',
-                    data: [177.2, 112.2, 249.8, 0.352],
-                    backgroundColor: '#FCD34D',
-                    borderRadius: 4
-                  }
-                ]
-              },
-              options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                  legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }, boxWidth: 10 } }
-                },
-                scales: {
-                  x: { ticks: { font: { size: 10 } } },
-                  y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 9 } } }
-                }
-              }
-            });
-          }
+        calibrationReport = data.calibration;
+        const station = document.getElementById('datasetSource').value;
+        if (station !== 'custom') {
+          document.getElementById('calibrationSite').value = station === 'bogor' ? 'Bogor' : 'Garut';
         }
+        renderCalibration();
+        const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 });
+        const benchmarks = data.benchmarks;
+        referenceStatus.textContent = Object.keys(benchmarks).length
+          ? '' : 'Rentang acuan belum tersedia di workbook.';
+        renderOrganValues(document.getElementById('biomassReferences'), ({ name }) => {
+          const range = benchmarks[name];
+          return range ? format.format(range.min) + '–' + format.format(range.max) + ' ' + range.unit : '—';
+        });
 
         const annual = [...data.historical].sort((a, b) => a.tahun - b.tahun);
         const productivity = (tons, hectares) => Number.isFinite(tons) && hectares > 0 ? tons / hectares : null;
@@ -2559,6 +2593,7 @@
           tb.appendChild(tr);
         });
       } catch (err) {
+        referenceStatus.textContent = 'Data pembanding gagal dimuat.';
         console.error(err);
       }
     }
@@ -2575,6 +2610,7 @@
           tgl: d.Tanggal[i],
           fase: d.Fase[i],
           lai: d.LAI[i],
+          segar: d.BuahSegar_ton_ha[i],
           buah: d.ProdBuah_tonBK_ha[i],
           daun: d.Daun[i],
           batang: d.Batang[i],
@@ -2608,7 +2644,8 @@
           <td class="py-2 px-2.5">${r.tgl}</td>
           <td class="py-2 px-2.5"><span class="bg-slate-100 px-1.5 py-0.5 rounded text-[9px] font-bold">${r.fase}</span></td>
           <td class="py-2 px-2.5">${r.lai}</td>
-          <td class="py-2 px-2.5 font-bold text-rose-600">${r.buah}</td>
+          <td class="py-2 px-2.5 font-bold text-rose-600">${r.segar}</td>
+          <td class="py-2 px-2.5">${r.buah}</td>
           <td class="py-2 px-2.5">${r.daun}</td>
           <td class="py-2 px-2.5">${r.batang}</td>
           <td class="py-2 px-2.5">${r.akar}</td>
