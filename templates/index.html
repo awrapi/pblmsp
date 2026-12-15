@@ -394,7 +394,10 @@
         <!-- Controls Row: Dataset Selector, Date Picker, Upload (Responsive Grid on Mobile) -->
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
           
-          <!-- Dataset Selector -->
+          <select id="dataMode" aria-label="Sumber hasil" onchange="changeMode()" class="text-xs font-bold text-brand-teal rounded-xl border border-emerald-200 bg-emerald-50 p-2">
+            <option value="colab">Excel Colab</option>
+            <option value="model">Simulasi interaktif</option>
+          </select>
           <div class="flex items-center space-x-1.5 sm:space-x-2 bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1.5 transition cursor-pointer col-span-1">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-teal shrink-0"></i>
             <span class="text-[11px] sm:text-xs font-medium text-slate-400 hidden md:inline">Stasiun:</span>
@@ -408,8 +411,20 @@
           <!-- Planting Date Picker -->
           <div class="flex items-center space-x-1.5 sm:space-x-2 bg-slate-50 border border-slate-200/80 rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1.5 col-span-1">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-400 hidden md:inline">Tanam:</span>
-            <input type="date" id="tglTanam" value="2024-04-01" min="2015-01-01" max="2025-06-01" onchange="runSimulation()" class="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer font-mono w-full">
+            <span class="text-[11px] sm:text-xs font-semibold text-slate-400 hidden md:inline">Tanam</span>
+            <select id="colabYear" aria-label="Tanam 1 April" onchange="runSimulation()" class="bg-transparent text-xs font-bold">
+              <option value="2024">1 Apr 2024</option>
+              <option value="2023">1 Apr 2023</option>
+              <option value="2022">1 Apr 2022</option>
+              <option value="2021">1 Apr 2021</option>
+              <option value="2020">1 Apr 2020</option>
+              <option value="2019">1 Apr 2019</option>
+              <option value="2018">1 Apr 2018</option>
+              <option value="2017">1 Apr 2017</option>
+              <option value="2016">1 Apr 2016</option>
+              <option value="2015">1 Apr 2015</option>
+            </select>
+            <input hidden type="date" id="tglTanam" value="2024-04-01" min="2015-01-01" max="2025-06-01" onchange="runSimulation()" class="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer font-mono w-full">
           </div>
 
           <!-- Upload Custom Dataset Button -->
@@ -744,6 +759,7 @@
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Uji Sensitivitas Perubahan Iklim</h2>
           <p class="text-xs text-slate-500 font-medium">Simulasikan dampak kenaikan suhu, kelembaban, dan curah hujan terhadap umur panen dan hasil buah tomat.</p>
+            <p class="colabNotice text-xs font-semibold text-brand-teal mt-2">Excel Colab menampilkan hasil tetap untuk 1 April. Pilih <button class="underline" onclick="changeMode('model')">Simulasi interaktif</button> untuk mengubah parameter, tanggal, atau cuaca dengan model dashboard.</p>
         </div>
 
         <!-- Sliders Box -->
@@ -856,14 +872,30 @@
         </div>
         <section id="calibrationPanel" hidden class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap justify-between gap-3 items-center">
-            <h3 class="text-sm font-bold text-slate-900">Evaluasi buah segar terhadap BPS</h3>
+            <h3 class="text-sm font-bold text-slate-900">Evaluasi buah segar Colab terhadap BPS · 2022–2024</h3>
             <select id="calibrationSite" aria-label="Kabupaten evaluasi" onchange="renderCalibration()" class="text-xs font-semibold rounded-lg border border-slate-200 p-2">
               <option>Garut</option><option>Bogor</option>
             </select>
           </div>
-          <p class="text-xs leading-relaxed text-slate-600">Kalibrasi menggunakan 2015–2021. Evaluasi historis menggunakan 2022–2024, tiga tahun per kabupaten. Angka ini memakai parameter baku dan cuaca asli, terpisah dari skenario aktif.</p>
+          <p class="text-xs text-slate-600">Hasil simulasi tanam 1 April (asumsi bahan kering buah 6%) dibandingkan dengan produktivitas tahunan kabupaten. Angka BPS mengikuti pembulatan di Excel evaluasi. Skenario interaktif tidak mengubah hasil ini.</p>
           <div class="h-64"><canvas id="annualComparison" aria-label="Produktivitas BPS dan hasil simulasi menurut tahun tanam"></canvas></div>
-          <p class="text-xs text-slate-600 leading-relaxed">Estimasi tahunan merata-ratakan hasil empat tanggal tanam (1 Januari, April, Juli dan Oktober) dengan bobot sama. Musim Oktober bisa melewati tahun kalender. BPS merangkum seluruh panen kabupaten. Perbandingan April mengikuti tanggal tanam di Colab.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs whitespace-nowrap text-slate-700">
+              <thead class="bg-slate-50"><tr><th class="p-2 text-left">Tahun</th><th>BPS</th><th>Colab</th><th>Selisih</th><th>RMSE</th><th class="p-2">NRMSE</th></tr></thead>
+              <tbody id="yearErrors" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-600">Semua hasil dan galat dalam ton segar/ha kecuali NRMSE. Dengan satu pasangan per tahun, RMSE tahunan sama dengan nilai absolut selisih.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs whitespace-nowrap text-slate-700">
+              <caption class="text-left font-bold pb-2">Ringkasan tiga tahun · Excel Colab</caption>
+              <thead class="bg-slate-50"><tr><th class="p-2 text-left">Kabupaten</th><th>Rata-rata BPS</th><th>RMSE</th><th>NRMSE</th><th>MAE</th><th class="p-2">Bias</th></tr></thead>
+              <tbody id="siteErrors"></tbody>
+            </table>
+          </div>
+          <details class="text-xs text-slate-600 space-y-3">
+            <summary class="cursor-pointer font-bold text-brand-teal">Perbandingan model interaktif dan model lama</summary>
+          <p class="text-xs text-slate-600 leading-relaxed">Estimasi tahunan merata-ratakan hasil empat tanggal tanam (1 Januari, April, Juli dan Oktober) dengan bobot sama. Musim Oktober bisa melewati tahun kalender. BPS merangkum seluruh panen kabupaten. Tabel ini menggunakan rasio produksi dan luas panen tanpa pembulatan.</p>
           <div class="overflow-x-auto">
             <table class="w-full text-right text-xs whitespace-nowrap text-slate-700">
               <caption class="text-left text-slate-900 font-bold pb-2">Galat hasil segar 2022–2024</caption>
@@ -883,6 +915,7 @@
               <p>Studi tomat lapang di Florida melaporkan RUE rata-rata 1,05 g BK/MJ dan alokasi sekitar 70% ke buah selama pembesaran. Definisi RUE dan kondisi budidaya perlu disamakan sebelum membandingkan koefisien. <a class="underline" href="https://doi.org/10.2134/agronj2000.921152x" target="_blank" rel="noopener">Scholberg dkk.</a></p>
             </div>
           </details>
+          </details>
         </section>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
           <section class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
@@ -900,7 +933,7 @@
 
         <div class="space-y-5 sm:space-y-6">
           <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Produktivitas Tomat Tahunan Garut dan Bogor</h3>
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Produktivitas Tomat Tahunan Garut dan Bogor · 2015–2024</h3>
             <p id="productivityStatus" class="mt-2 text-xs text-slate-500" role="status"></p>
             <div class="h-64 sm:h-72"><canvas id="chartProductivity" aria-describedby="chartProductivityCaption"></canvas></div>
             <p id="chartProductivityCaption" class="mt-2 text-xs leading-relaxed text-slate-600">Tiap titik menunjukkan produktivitas tahunan, yaitu total produksi dibagi luas panen dalam ton per hektare.</p>
@@ -908,7 +941,7 @@
 
           <!-- Historical Production Table -->
           <div class="bg-white border border-slate-200/70 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Statistik Luas Panen & Produksi Riil (Garut & Bogor)</h3>
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Statistik Luas Panen & Produksi Riil (Garut & Bogor) · 2015–2024</h3>
             <div class="overflow-x-auto max-h-[300px] sm:max-h-[340px]">
               <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-[10px] sm:text-[11px] font-bold text-slate-700 uppercase tracking-wider sticky top-0">
@@ -934,7 +967,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tabel Hasil Simulasi Harian</h2>
-            <p class="text-xs text-slate-500 font-medium">Output parameter biofisik tanaman dan iklim per HST.</p>
+            <p class="text-xs text-slate-500 font-medium">Nilai harian ditampilkan hingga empat desimal. Unduh Excel atau CSV untuk melihat presisi lengkap.</p>
           </div>
           <div class="flex space-x-2">
             <button onclick="downloadExport('excel')" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3.5 rounded-xl shadow-sm flex items-center justify-center space-x-1.5 transition">
@@ -992,6 +1025,8 @@
                   <th class="py-2.5 px-3">Daun (g BK/m²)</th>
                   <th class="py-2.5 px-3">Batang (g BK/m²)</th>
                   <th class="py-2.5 px-3">Akar (g BK/m²)</th>
+                  <th class="py-2.5 px-3">Buah (g BK/m²)</th>
+                  <th class="py-2.5 px-3">Total (g BK/m²)</th>
                   <th class="py-2.5 px-3">KAT (%)</th>
                   <th class="py-2.5 px-3">WDF</th>
                   <th class="py-2.5 px-3">CH (mm)</th>
@@ -1012,6 +1047,7 @@
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Konfigurasi Parameter Model Biofisik</h2>
             <p class="text-xs text-slate-500 font-medium">Kalibrasi fisiologi tanaman tomat, Thermal Units (TU) 5 fase, hidrologi tanah Ritchie, dan kondisi geografis stasiun.</p>
+            <p class="colabNotice text-xs font-semibold text-brand-teal mt-2">Excel Colab menampilkan hasil tetap untuk 1 April. Pilih <button class="underline" onclick="changeMode('model')">Simulasi interaktif</button> untuk mengubah parameter, tanggal, atau cuaca dengan model dashboard.</p>
           </div>
           <div class="flex items-center space-x-2">
             <button onclick="resetDefaultParameters()" class="flex-1 sm:flex-initial bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2 px-3.5 rounded-xl transition">
@@ -1076,7 +1112,7 @@
                       <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Radiation Use Efficiency</span>
                       <span class="font-mono text-[9px] sm:text-[10px] font-bold text-brand-teal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">RUE</span>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Koefisien efektif sebelum respirasi (kalibrasi BPS)</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Koefisien efektif sebelum respirasi</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
                     <input type="number" id="param_rue" value="{{rue}}" step="any" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
@@ -1103,10 +1139,10 @@
                 <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 transition group">
                   <div class="flex-1 min-w-0 pr-2 sm:pr-3">
                     <div class="flex items-center space-x-1.5 sm:space-x-2">
-                      <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Respirasi Pertumbuhan</span>
+                      <span id="kgName" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Respirasi Pertumbuhan</span>
                       <span class="font-mono text-[9px] sm:text-[10px] font-bold text-brand-teal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60 shrink-0">kg</span>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Dashboard memakai 0,30 untuk respirasi pertumbuhan, setara dengan efisiensi pertumbuhan 0,70 di Colab.</p>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Colab memakai kg 0,70 untuk pertumbuhan. Model interaktif memakai kg 0,30 untuk respirasi.</p>
                   </div>
                   <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
                     <input type="number" id="param_kg" value="0.30" step="0.05" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
@@ -1778,16 +1814,56 @@
     }
 
     // Dataset Change Listener
+    let lastStation = "garut";
+    const byId = id => document.getElementById(id);
+    const isColab = () => byId('dataMode').value === 'colab';
+    const colabParams = { k: 0.75, sla: 223.61, rue: 0.80, kg: 0.70, km: 0.005,
+      KL: 0.5662, TLP: 0.4267, KATawal: 0.50, LAI_awal: 5.21 };
+    const interactiveValues = new Map();
+
+    function changeMode(mode = byId('dataMode').value) {
+      byId('dataMode').value = mode;
+      const fixed = isColab();
+      if (fixed && byId('datasetSource').value === 'custom') byId('datasetSource').value = 'garut';
+      byId('colabYear').hidden = !fixed;
+      if (!fixed && currentSimulation?.site && byId('datasetSource').value !== 'custom') {
+        byId('tglTanam').value = byId('colabYear').value + '-04-01';
+      }
+      byId('tglTanam').hidden = fixed;
+      document.querySelectorAll('.colabNotice').forEach(el => el.hidden = !fixed);
+      document.querySelectorAll('#tab-parameter input, #tab-skenario input[type=range]').forEach(el => {
+        if (fixed) {
+          if (!el.disabled) interactiveValues.set(el.id, el.value);
+          el.value = colabParams[el.id.slice(6)] ?? el.defaultValue;
+        } else if (el.disabled) {
+          el.value = interactiveValues.get(el.id) ?? el.defaultValue;
+        }
+        el.disabled = fixed;
+      });
+      byId('kgName').textContent = fixed ? 'Efisiensi Pertumbuhan' : 'Respirasi Pertumbuhan';
+      document.querySelectorAll('#tab-parameter button:not(.colabNotice button), #tab-skenario button[onclick^="runSimulation"]').forEach(el => {
+        el.disabled = fixed;
+        el.classList.toggle('opacity-50', fixed);
+      });
+      updateScenarioSliders();
+      if (byId('datasetSource').value === 'custom') runSimulation();
+      else onDatasetChange();
+    }
+
     function onDatasetChange() {
       const src = document.getElementById('datasetSource').value;
       if (src === 'custom') {
+        byId('datasetSource').value = currentSimulation?.site || lastStation;
         openUploadModal();
       } else {
+        lastStation = src;
+        byId('tglTanam').min = '2015-01-01';
+        byId('tglTanam').max = '2025-06-01';
         if (src === 'bogor') {
           const altEl = document.getElementById('param_Alt');
           const latEl = document.getElementById('param_Lat');
           if (altEl) altEl.value = 260;
-          if (latEl) latEl.value = -6.5950;
+          if (latEl) latEl.value = isColab() ? -6.700014 : -6.5950;
         } else if (src === 'garut') {
           const altEl = document.getElementById('param_Alt');
           const latEl = document.getElementById('param_Lat');
@@ -1823,7 +1899,7 @@
           document.getElementById('datasetSource').value = 'custom';
           setTimeout(() => {
             closeUploadModal();
-            runSimulation();
+            changeMode('model');
           }, 1000);
         } else {
           statusDiv.className = 'p-3 rounded-2xl text-xs font-semibold bg-rose-50 text-rose-700 block';
@@ -1843,14 +1919,16 @@
       }
       showToast(`Sedang menyiapkan file ${format.toUpperCase()}...`);
       try {
-        const res = await fetch(`/api/export/${format}`);
+        const {site, year} = currentSimulation;
+        const query = site ? '?' + new URLSearchParams({site, year}) : '';
+        const res = await fetch(`/api/export/${format}${query}`);
         if (!res.ok) throw new Error('Gagal mengunduh file.');
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         const stamp = new Date().toISOString().slice(0, 10);
-        a.download = `simulasi_tomat_${format}_${stamp}.${format === 'excel' ? 'xlsx' : 'csv'}`;
+        a.download = `${site ? 'colab_' + site + '_' + year : 'simulasi_tomat'}_${format}_${stamp}.${format === 'excel' ? 'xlsx' : 'csv'}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1978,7 +2056,7 @@
       };
 
       try {
-        const res = await fetch('/api/simulate', {
+        const res = isColab() ? await fetch(`/api/colab/${source}/${byId('colabYear').value}`) : await fetch('/api/simulate', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ source, tgl_tanam, psuhu, prh, pch_pct: pch, params })
@@ -1994,7 +2072,7 @@
         updateUI(data);
 
         const s = data.summary;
-        showToast(`Model Berhasil Dijalankan! Panen: ${s.buah_segar_ton_ha.toFixed(3)} ton segar/ha (${s.hst_panen} HST)`);
+        showToast(`${data.site ? 'Excel Colab' : 'Simulasi interaktif'} Panen: ${s.buah_segar_ton_ha.toFixed(3)} ton segar/ha (${s.hst_panen} HST)`);
 
         const prevEl = document.getElementById('paramResultPreview');
         if (prevEl) {
@@ -2206,7 +2284,7 @@
           plugins: {
             legend: {
               display: currentMainMetric !== 'buah',
-              position: 'top',
+              position: 'bottom',
               labels: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }, boxWidth: 12 }
             },
             tooltip: {
@@ -2294,8 +2372,8 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          scales: { y: { bounds: 'data', ticks: { stepSize: 10, maxTicksLimit: 15 } } },
-          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+          scales: { y: { bounds: 'data', ticks: { stepSize: currentSimulation.site ? 50 : 10, maxTicksLimit: 15 } } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
         }
       });
 
@@ -2303,6 +2381,11 @@
       const laiCheck = document.getElementById('laiCheck');
       laiCheck.textContent = day63 < 0 ? '' : 'LAI simulasi HST 63 sebesar ' + d.LAI[day63].toFixed(3) +
         '. Acuan Cisurupan pada 9 minggu sekitar 0,393 (studi terpisah).';
+      if (currentSimulation.site) {
+        const peak = Math.max(...d.LAI);
+        const fmt = n => n.toLocaleString('id-ID', {maximumFractionDigits: 3});
+        laiCheck.textContent = `LAI Colab mencapai ${fmt(peak)} pada HST ${d.HST[d.LAI.indexOf(peak)]}. Saat panen, LAI sebesar ${fmt(d.LAI.at(-1))}.`;
+      }
       const ctxLai = document.getElementById('chartLAIDetail').getContext('2d');
       if (chartLAIInst) chartLAIInst.destroy();
       chartLAIInst = new Chart(ctxLai, {
@@ -2315,8 +2398,8 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          scales: { y: { bounds: 'data', ticks: { stepSize: 0.025, maxTicksLimit: 16, precision: 3 } } },
-          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+          scales: { y: { bounds: 'data', ticks: { stepSize: currentSimulation.site ? 0.5 : 0.025, maxTicksLimit: 16, precision: 3 } } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
         }
       });
 
@@ -2368,7 +2451,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
           scales: { y: { title: { display: true, text: '% vol' } } }
         }
       });
@@ -2397,7 +2480,7 @@
             { label: 'ETa', data: d.ETa, borderColor: '#0A594E', borderWidth: 2.2, pointRadius: 0 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
       });
     }
 
@@ -2462,7 +2545,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }, boxWidth: 10 } }
+            legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }, boxWidth: 10 } }
           },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 9 } } },
@@ -2475,26 +2558,25 @@
 
     // Validation Tab Data & Chart
     let calibrationReport = null;
+    let colabEvaluation = null;
     let annualComparison = null;
 
     function renderCalibration() {
       if (!calibrationReport) return;
       const location = document.getElementById('calibrationSite').value;
-      const { rows, metrics, sensitivity } = calibrationReport.sites[location];
+      const { metrics, sensitivity } = calibrationReport.sites[location];
       const panel = document.getElementById('calibrationPanel');
       panel.hidden = false;
-      const series = [
-        ['bps', 'BPS', '#334155'],
-        ['annualOld', 'Dashboard lama', '#D97706'],
-        ['annualNew', 'Kalibrasi', '#059669']
-      ];
+      const yearly = colabEvaluation[location].rows;
+      const series = [['bps', 'BPS', '#334155'], ['colab', 'Colab · 1 April', '#059669']];
+
       if (annualComparison) annualComparison.destroy();
       annualComparison = new Chart(document.getElementById('annualComparison'), {
         type: 'line',
         data: {
-          labels: rows.map(row => row.year),
+          labels: yearly.map(row => row.year),
           datasets: series.map(([key, label, borderColor]) => ({
-            label, borderColor, data: rows.map(row => Number(row[key].toFixed(2)))
+            label, borderColor, data: yearly.map(row => row[key])
           }))
         },
         options: {
@@ -2506,9 +2588,25 @@
 
       const models = [
         ['annualOld', 'Lama · 4 musim'], ['annualNew', 'Baru · 4 musim'],
-        ['old', 'Lama · April'], ['new', 'Baru · April'], ['colab', 'Colab · April']
+        ['old', 'Lama · April'], ['new', 'Baru · April']
       ];
       const number = value => value.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      function metricRow(values, active = false) {
+        const tr = document.createElement('tr');
+        if (active) tr.className = 'bg-emerald-50 font-bold text-brand-teal';
+        for (const value of values) {
+          const cell = tr.insertCell();
+          cell.className = 'p-2 first:text-left';
+          cell.textContent = value;
+        }
+        return tr;
+      }
+      byId('yearErrors').replaceChildren(...yearly.map(r => metricRow([
+        r.year, number(r.bps), number(r.colab), number(r.bias), number(r.rmse), number(r.nrmse) + '%'
+      ])));
+      byId('siteErrors').replaceChildren(...Object.values(colabEvaluation).map(({summary: r}) =>
+        metricRow([r.site, number(r.mean), number(r.rmse), number(r.nrmse) + '%', number(r.mae), number(r.bias)], r.site === location)
+      ));
       document.getElementById('calibrationMetrics').replaceChildren(...models.map(([key, label]) => {
         const { rmse, nrmse, mae, bias } = metrics.test[key];
         const row = document.createElement('tr');
@@ -2545,6 +2643,7 @@
         const data = await res.json();
 
         calibrationReport = data.calibration;
+        colabEvaluation = data.colab;
         const station = document.getElementById('datasetSource').value;
         if (station !== 'custom') {
           document.getElementById('calibrationSite').value = station === 'bogor' ? 'Bogor' : 'Garut';
@@ -2615,6 +2714,7 @@
           daun: d.Daun[i],
           batang: d.Batang[i],
           akar: d.Akar[i],
+          buahBK: d.Buah[i], total: d.Total[i],
           kat: d.KAT_persen[i],
           wdf: d.WDF[i],
           ch: d.CH[i],
@@ -2637,6 +2737,9 @@
       });
 
       filtered.forEach(r => {
+        if (currentSimulation.site) {
+          r = Object.fromEntries(Object.entries(r).map(([k,v]) => [k, typeof v === 'number' ? +v.toFixed(4) : v]));
+        }
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
@@ -2649,6 +2752,8 @@
           <td class="py-2 px-2.5">${r.daun}</td>
           <td class="py-2 px-2.5">${r.batang}</td>
           <td class="py-2 px-2.5">${r.akar}</td>
+          <td class="py-2 px-2.5">${r.buahBK}</td>
+          <td class="py-2 px-2.5">${r.total}</td>
           <td class="py-2 px-2.5 text-blue-600 font-bold">${r.kat}%</td>
           <td class="py-2 px-2.5">${r.wdf}</td>
           <td class="py-2 px-2.5">${r.ch}</td>
@@ -2663,7 +2768,8 @@
 
     // Startup initialization
     window.addEventListener('DOMContentLoaded', () => {
-      runSimulation();
+      if (window.Chart) Chart.defaults.plugins.legend.position = 'bottom';
+      changeMode();
     });
   </script>
 </body>

@@ -5,6 +5,8 @@ Kelompok 4 - Departemen GFM, IPB University
 """
 
 import io
+import json
+from functools import lru_cache
 import os
 import uvicorn
 import pandas as pd
@@ -30,6 +32,39 @@ app.add_middleware(
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 EXCEL_PATH = os.path.join(BASE_DIR, "DATA IKLIM  2016-2025.xlsx")
+
+COLAB = pd.read_csv(os.path.join(BASE_DIR, "colab_harian.csv"), float_precision="round_trip")
+with open(os.path.join(BASE_DIR, "colab_evaluasi.json"), encoding="utf8") as f:
+    COLAB_EVALUATION = json.load(f)
+
+
+def colab_season(site: str, year: int):
+    df = COLAB[(COLAB.Lokasi == site.capitalize()) & (COLAB.Tahun == year)].copy()
+    if df.empty:
+        raise HTTPException(404, "Data Colab hanya tersedia untuk Bogor dan Garut, 2015–2024.")
+    df["BuahSegar_ton_ha"] = df.ProdBuah_tonBK_ha / 0.06
+    df["WUE_gL"] = df.Total.diff() / df.ETa.where(df.ETa > 0)
+    last = df.iloc[-1]
+    summary = {
+        "hst_panen": int(last.HST), "tanggal_panen": last.Tanggal,
+        "buah_segar_ton_ha": float(last.BuahSegar_ton_ha), "fraksi_bk_buah": 0.06,
+        "lai_maks": float(df.LAI.max()), "total_eta_mm": float(df.ETa.sum()),
+        "total_ch_mm": float(df.CH.sum()), "rata_suhu": float(df.Suhu.mean()),
+        "rata_wdf": float(df.WDF.mean()), "rata_wue": float(df.WUE_gL.mean()),
+    }
+    for organ in ("Daun", "Batang", "Akar", "Buah", "Total"):
+        summary[f"prod_{organ.lower()}_ton_ha"] = float(last[f"Prod{organ}_tonBK_ha"])
+        summary[f"biomassa_{organ.lower()}_g"] = float(last[organ])
+    return df, summary
+
+
+@app.get("/api/colab/{site}/{year}")
+async def get_colab(site: str, year: int):
+    df, summary = colab_season(site, year)
+    return {"status": "success", "site": site, "year": year, "summary": summary,
+            "daily": df.astype(object).where(df.notna(), None).to_dict("list"),
+            "baseline_daily": None, "baseline_summary": None}
+
 
 # In-memory storage for datasets & last simulation
 PRESET_DATASETS = {}
@@ -202,7 +237,8 @@ async def upload_custom_dataset(file: UploadFile = File(...)):
 
 
 @app.get("/api/validation")
-async def get_validation_data():
+@lru_cache(maxsize=1)
+def get_validation_data():
     """Mengambil rentang acuan biomassa dan statistik produksi historis."""
     benchmarks = {}
     historical = []
@@ -226,7 +262,7 @@ async def get_validation_data():
             df_prod = pd.read_excel(EXCEL_PATH, sheet_name="PRODUKSI").dropna(subset=["Tahun"])
 
             merged = pd.merge(df_panen, df_prod, on="Tahun")
-            for _, r in merged.iterrows():
+            for _, r in merged[merged.Tahun.between(2015, 2024)].sort_values("Tahun").iterrows():
                 historical.append({
                     "tahun": int(r["Tahun"]),
                     "garut_ha": float(r.get("Garut( ha)", 0)),
@@ -238,21 +274,28 @@ async def get_validation_data():
             print("Gagal membaca data historis:", e)
 
     return {"benchmarks": benchmarks, "historical": historical,
-            "calibration": ms.CALIBRATION}
+            "colab": COLAB_EVALUATION, "calibration": ms.CALIBRATION}
+
+
+def export_data(site, year):
+    if site is None and year is None:
+        return LAST_SIMULATION_RESULT, LAST_SUMMARY
+    if not site or not year:
+        raise HTTPException(400, "Pilih lokasi dan tahun Colab.")
+    return colab_season(site, year)
 
 
 @app.get("/api/export/excel")
-async def export_excel():
-    """Export hasil simulasi aktif ke file Excel dengan 2 sheet."""
-    global LAST_SIMULATION_RESULT, LAST_SUMMARY
-    if LAST_SIMULATION_RESULT is None:
+async def export_excel(site: Optional[str] = None, year: Optional[int] = None):
+    df, summary = export_data(site, year)
+    if df is None:
         raise HTTPException(status_code=400, detail="Belum ada simulasi yang dijalankan.")
 
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        LAST_SIMULATION_RESULT.to_excel(writer, sheet_name="Hasil_Harian_HST", index=False)
-        if LAST_SUMMARY:
-            df_sum = pd.DataFrame(list(LAST_SUMMARY.items()), columns=["Parameter", "Nilai"])
+        df.to_excel(writer, sheet_name="Hasil_Harian_HST", index=False)
+        if summary:
+            df_sum = pd.DataFrame(list(summary.items()), columns=["Parameter", "Nilai"])
             df_sum.to_excel(writer, sheet_name="Ringkasan_KPI", index=False)
 
     output.seek(0)
@@ -265,13 +308,12 @@ async def export_excel():
 
 
 @app.get("/api/export/csv")
-async def export_csv():
-    """Export hasil simulasi aktif ke CSV."""
-    global LAST_SIMULATION_RESULT
-    if LAST_SIMULATION_RESULT is None:
+async def export_csv(site: Optional[str] = None, year: Optional[int] = None):
+    df, summary = export_data(site, year)
+    if df is None:
         raise HTTPException(status_code=400, detail="Belum ada simulasi yang dijalankan.")
 
-    csv_data = LAST_SIMULATION_RESULT.to_csv(index=False)
+    csv_data = df.to_csv(index=False)
     filename = f"simulasi_tomat_harian_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
     return StreamingResponse(
         io.StringIO(csv_data),
