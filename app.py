@@ -108,11 +108,7 @@ async def serve_index():
         return f.read().replace("{{rue}}", str(ms.DEFAULT_PARAMS["rue"]))
 
 
-@app.post("/api/simulate")
-async def run_simulation_api(req: SimulationRequest):
-    """Menjalankan simulasi biofisik model tomat."""
-    global LAST_SIMULATION_RESULT, LAST_SUMMARY
-
+def simulation_inputs(req):
     # Pilih sumber dataset
     if req.source == "custom":
         if CUSTOM_DATASET is None:
@@ -127,7 +123,7 @@ async def run_simulation_api(req: SimulationRequest):
         raise HTTPException(status_code=500, detail="Dataset cuaca tidak tersedia.")
 
     # Atur parameter
-    user_params = req.params or {}
+    user_params = dict(req.params or {})
     # Koordinat otomatis sesuai lokasi jika tidak di-override
     if req.source == "bogor" and "Alt" not in user_params:
         user_params["Alt"] = 260.0
@@ -136,6 +132,53 @@ async def run_simulation_api(req: SimulationRequest):
         user_params["Alt"] = 717.0
         user_params["Lat"] = -7.3895
 
+    return df_cuaca, user_params
+
+
+@app.post("/api/seasons")
+def seasons(req: SimulationRequest, mode: str, export: str = ""):
+    frames = []
+    if mode == "colab":
+        for year in sorted(COLAB.Tahun.unique()):
+            frames.append(colab_season(req.source, int(year))[0])
+    elif mode == "model":
+        weather, params = simulation_inputs(req)
+        try:
+            selected = datetime.strptime(req.tgl_tanam, "%Y-%m-%d")
+            dates = set(weather["tgl"].dt.strftime("%Y-%m-%d"))
+            for year in sorted(weather["tgl"].dt.year.unique()):
+                start = f"{year}-{selected:%m-%d}"
+                if start not in dates:
+                    continue
+                try:
+                    frame, _ = ms.simulasi_tomat(
+                        P=params.copy(), df_cuaca=weather, tgl_tanam=start,
+                        ps=req.psuhu, prh=req.prh, pch=req.pch, pch_pct=req.pch_pct)
+                except ValueError as error:
+                    if str(error).startswith(("Kemasakan belum tercapai", "Data iklim setelah tanggal")):
+                        continue
+                    raise
+                frames.append(frame.assign(Tahun=int(year), Lokasi=req.source.capitalize()))
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+    else:
+        raise HTTPException(400, "Mode tidak valid.")
+    if not frames:
+        raise HTTPException(400, "Tidak ada musim lengkap untuk tanggal tanam ini.")
+    df = pd.concat(frames, ignore_index=True)
+    if export == "excel":
+        return excel_response(df, None)
+    if export == "csv":
+        return csv_response(df)
+    return {"count": len(frames), "daily": df.astype(object).where(df.notna(), None).to_dict("list")}
+
+
+@app.post("/api/simulate")
+async def run_simulation_api(req: SimulationRequest):
+    """Menjalankan simulasi biofisik model tomat."""
+    global LAST_SIMULATION_RESULT, LAST_SUMMARY
+
+    df_cuaca, user_params = simulation_inputs(req)
     try:
         df_hasil, summary = ms.simulasi_tomat(
             P=user_params,
@@ -291,6 +334,10 @@ async def export_excel(site: Optional[str] = None, year: Optional[int] = None):
     if df is None:
         raise HTTPException(status_code=400, detail="Belum ada simulasi yang dijalankan.")
 
+    return excel_response(df, summary)
+
+
+def excel_response(df, summary):
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df.to_excel(writer, sheet_name="Hasil_Harian_HST", index=False)
@@ -313,6 +360,10 @@ async def export_csv(site: Optional[str] = None, year: Optional[int] = None):
     if df is None:
         raise HTTPException(status_code=400, detail="Belum ada simulasi yang dijalankan.")
 
+    return csv_response(df)
+
+
+def csv_response(df):
     csv_data = df.to_csv(index=False)
     filename = f"simulasi_tomat_harian_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
     return StreamingResponse(

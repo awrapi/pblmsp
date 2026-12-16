@@ -981,7 +981,13 @@
           </div>
         </div>
 
-        <!-- Filter & Search Controls (Responsive) -->
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <select id="tableScope" aria-label="Rentang tabel" onchange="refreshTable()" class="rounded-xl border border-emerald-200 bg-emerald-50 p-2 font-bold text-brand-teal">
+            <option value="all">Semua musim</option>
+            <option value="one">Musim terpilih</option>
+          </select>
+          <span id="seasonInfo" role="status" class="text-slate-600"></span>
+        </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-200/70 text-xs">
           <div class="flex items-center space-x-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200/80 w-full sm:max-w-xs">
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
@@ -998,7 +1004,7 @@
               <option value="Fase-4">Fase-4 (Pembesaran Buah)</option>
               <option value="Fase-5">Fase-5 (Pematangan)</option>
             </select>
-            <span id="tableRowCount" class="text-slate-400 font-medium text-[11px] shrink-0 hidden md:inline">110 baris</span>
+            <span id="tableRowCount" class="text-slate-400 font-medium text-[11px] shrink-0">—</span>
           </div>
         </div>
 
@@ -1770,6 +1776,7 @@
       if (tabId === 'neraca-air') renderNeracaAirDetail();
       if (tabId === 'skenario') renderSkenarioChart();
       if (tabId === 'validasi') loadValidationData();
+      if (tabId === 'tabel') refreshTable();
     }
 
     // Modals
@@ -1921,14 +1928,16 @@
       try {
         const {site, year} = currentSimulation;
         const query = site ? '?' + new URLSearchParams({site, year}) : '';
-        const res = await fetch(`/api/export/${format}${query}`);
+        const multi = !byId('tab-tabel').classList.contains('hidden') && byId('tableScope').value === 'all';
+        const res = multi ? await fetchSeasons(currentSimulation, format)
+                          : await fetch(`/api/export/${format}${query}`);
         if (!res.ok) throw new Error('Gagal mengunduh file.');
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         const stamp = new Date().toISOString().slice(0, 10);
-        a.download = `${site ? 'colab_' + site + '_' + year : 'simulasi_tomat'}_${format}_${stamp}.${format === 'excel' ? 'xlsx' : 'csv'}`;
+        a.download = `${multi ? 'semua_musim_' + currentSimulation.request.source : site ? 'colab_' + site + '_' + year : 'simulasi_tomat'}_${format}_${stamp}.${format === 'excel' ? 'xlsx' : 'csv'}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2026,7 +2035,8 @@
       if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
 
       const source = document.getElementById('datasetSource').value;
-      const tgl_tanam = document.getElementById('tglTanam').value;
+      const tgl_tanam = byId('tglTanam').value || '2015-01-01';
+      if (!isColab()) byId('tglTanam').value = tgl_tanam;
       const psuhu = parseFloat(document.getElementById('sliderSuhu').value) || 0;
       const prh = parseFloat(document.getElementById('sliderRH').value) || 0;
       const pch = parseFloat(document.getElementById('sliderCH').value) || 0;
@@ -2068,6 +2078,7 @@
           return;
         }
 
+        data.request = {source, tgl_tanam, psuhu, prh, pch_pct: pch, params};
         currentSimulation = data;
         updateUI(data);
 
@@ -2193,7 +2204,7 @@
       if (visibleTab === 'tab-neraca-air') renderNeracaAirDetail();
       if (visibleTab === 'tab-skenario') renderSkenarioChart();
       if (visibleTab === 'tab-validasi') loadValidationData();
-      populateTable(d);
+      if (visibleTab === 'tab-tabel') refreshTable();
     }
 
     function updateScenarioImpact() {
@@ -2698,6 +2709,43 @@
     }
 
     // Populate & Filter Daily Table
+    function fetchSeasons(sim, format = '') {
+      const mode = sim.site ? 'colab' : 'model';
+      return fetch(`/api/seasons?mode=${mode}&export=${format}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(sim.request)
+      });
+    }
+
+    let tableRevision = 0;
+    async function refreshTable() {
+      const sim = currentSimulation;
+      const revision = ++tableRevision;
+      if (!sim) return;
+      const info = byId('seasonInfo');
+      allTableRows = [];
+      filterTable();
+      info.textContent = 'Memuat musim tanam…';
+      try {
+        let daily = sim.daily;
+        let count = 1;
+        if (byId('tableScope').value === 'all') {
+          if (!sim.seasons) {
+            const response = await fetchSeasons(sim);
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.detail || 'Gagal memuat musim tanam.');
+            sim.seasons = result;
+          }
+          if (revision !== tableRevision || sim !== currentSimulation) return;
+          ({daily, count} = sim.seasons);
+        }
+        info.textContent = `${daily.Tanggal[0]} – ${daily.Tanggal.at(-1)} · ${count} musim · HST dihitung ulang setiap tanam. Hanya hari tanam hingga panen yang ditampilkan.`;
+        populateTable(daily);
+      } catch (error) {
+        if (revision === tableRevision) info.textContent = error.message;
+      }
+    }
+
     let allTableRows = [];
     function populateTable(d) {
       allTableRows = [];
@@ -2729,6 +2777,8 @@
       const fase = document.getElementById('tableFaseFilter')?.value || 'all';
       const tbody = document.getElementById('tableSimulasiBody');
       tbody.innerHTML = '';
+      tbody.closest('table').parentElement.scrollTop = 0;
+      tbody.style.whiteSpace = 'nowrap';
 
       const filtered = allTableRows.filter(row => {
         const matchFase = (fase === 'all') || (row.fase.toLowerCase() === fase.toLowerCase());
