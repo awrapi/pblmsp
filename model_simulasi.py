@@ -35,6 +35,10 @@ DEFAULT_PARAMS = {
     "tu4": 298.0,          # Thermal Units Fase 4 (Pembesaran buah)
     "tu5": 361.0,          # Thermal Units Fase 5 (Pematangan)
     "LAI_awal": LAI_BIBIT,       # Leaf Area Index awal
+    "LAI_maks": None,      # Batas LAI efektif opsional untuk skenario kanopi
+    "q10": 2.0,            # Pengali respirasi setiap kenaikan 10 °C
+    "suhu_acuan_resp": 20.0,  # Suhu acuan respirasi pemeliharaan (°C)
+    "fraksi_bk_buah": FRAKSI_BK_BUAH,
     "wbatang_awal": BK_NON_DAUN * 35 / 60, # Bobot batang awal (g BK/m2)
     "wakar_awal": BK_NON_DAUN * 25 / 60,     # Bobot akar awal (g BK/m2)
     "bobot_fase": [0.15, 0.25, 0.15, 0.45], # Bobot indeks perkembangan s (4 fase)
@@ -53,6 +57,7 @@ DEFAULT_PARAMS = {
     "Zr": 700.0,           # Kedalaman perakaran efektif (mm)
     "runoff_frac": 0.15,   # Fraksi limpasan permukaan (0-1)
     "coef_Ic": 0.2,        # Koefisien intersepsi tajuk
+    "LAI_intersepsi": 3.0, # Ambang peralihan ke intersepsi maksimum
     "Ic_maks": 3.0,        # Intersepsi maksimum (mm)
     "U": 8.0,              # Ambang evaporasi Ritchie tahap 1 (mm)
     "alpha": 3.5,          # Koefisien Ritchie tahap 2 (mm/akar hari)
@@ -230,6 +235,26 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
     U = float(params["U"])
     alpha = float(params["alpha"])
     reset_hujan = float(params["reset_hujan"])
+    lai_awal = float(params["LAI_awal"])
+    lai_maks = params["LAI_maks"]
+    if not np.isfinite(lai_awal) or lai_awal < 0 or not np.isfinite(sla) or sla <= 0:
+        raise ValueError("LAI awal harus nonnegatif dan SLA harus positif.")
+    if lai_maks is not None:
+        lai_maks = float(lai_maks)
+        if not np.isfinite(lai_maks) or lai_maks <= 0 or lai_maks < lai_awal:
+            raise ValueError("LAI maksimum harus positif dan tidak boleh lebih kecil dari LAI awal.")
+    ambang_lai = float(params["LAI_intersepsi"])
+    q10 = float(params["q10"])
+    suhu_acuan = float(params["suhu_acuan_resp"])
+    fraksi_bk = float(params["fraksi_bk_buah"])
+    if not 0 < fraksi_bk <= 1:
+        raise ValueError("Fraksi bahan kering buah harus lebih dari 0 dan maksimal 1.")
+    if not np.isfinite([q10, suhu_acuan]).all() or q10 <= 0:
+        raise ValueError("Q10 harus positif dan suhu acuan harus berhingga.")
+    if not np.isfinite([ambang_lai, coef_Ic, Ic_maks, reset_hujan]).all() or min(ambang_lai, coef_Ic, Ic_maks, reset_hujan) < 0:
+        raise ValueError("Parameter intersepsi dan ambang infiltrasi harus nonnegatif.")
+    if kc_fase.shape != (4,) or not np.isfinite(kc_fase).all() or (kc_fase < 0).any():
+        raise ValueError("Kc membutuhkan empat nilai nonnegatif.")
 
     # Inisialisasi array harian
     v = lambda: np.zeros(n, dtype=float)
@@ -241,7 +266,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
 
     Rs[0] = data["Rs"].iloc[0]
     Qint[0] = np.nan  # Tidak ada interval asimilasi pada hari inisialisasi.
-    lai[0] = float(params["LAI_awal"])
+    lai[0] = lai_awal
     wdaun[0] = lai[0] * 10000.0 / sla
     wbatang[0] = float(params["wbatang_awal"])
     wakar[0] = float(params["wakar_awal"])
@@ -305,7 +330,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
 
         # 3. Neraca Air Tanah (Ritchie Model)
         lailama = lai[i - 1]
-        ic[i] = min(CH, coef_Ic * lailama if lailama <= 3.0 else Ic_maks)
+        ic[i] = min(CH, coef_Ic * lailama if lailama <= ambang_lai else Ic_maks)
         ch_ef[i] = CH - ic[i]
         ro[i] = runoff_frac * ch_ef[i]
         infiltrasi[i] = ch_ef[i] - ro[i]
@@ -346,7 +371,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         Rg[i] = kg * Ba[i]
         Bnet = Ba[i] - Rg[i]
 
-        Q10 = 2.0 ** ((T - 20.0) / 10.0)
+        Q10 = q10 ** ((T - suhu_acuan) / 10.0)
         Wlama = np.array([wdaun[i - 1], wbatang[i - 1], wakar[i - 1], wbuah[i - 1]])
         # Kc memakai empat periode, tetapi partisi organ punya lima fase.
         partisi_fase = partisi[fase_display[i] - 1]
@@ -361,6 +386,9 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         Rm[i] = resp.sum()
         wtot[i] = baru.sum()
         lai[i] = sla * wdaun[i] / 10000.0
+        # Di atas batas, SLA efektif turun tanpa membuang biomassa daun.
+        if lai_maks is not None:
+            lai[i] = min(lai[i], lai_maks)
         residu_biomassa[i] = (wtot[i] - wtot[i - 1]) - (Bnet - Rm[i])
 
     # DataFrame Hasil
@@ -411,7 +439,7 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         "Total": wtot.round(2),
         "LAI": lai.round(3),
         "ProdBuah_tonBK_ha": (0.01 * wbuah).round(3),
-        "BuahSegar_ton_ha": (0.01 * wbuah / FRAKSI_BK_BUAH).round(4),
+        "BuahSegar_ton_ha": (0.01 * wbuah / fraksi_bk).round(4),
         "ProdDaun_tonBK_ha": (0.01 * wdaun).round(3),
         "ProdBatang_tonBK_ha": (0.01 * wbatang).round(3),
         "ProdAkar_tonBK_ha": (0.01 * wakar).round(3),
@@ -426,8 +454,8 @@ def simulasi_tomat(P, df_cuaca, tgl_tanam, ps=0.0, prh=0.0, pch=0.0, pch_pct=Non
         "hst_panen": int(HST[-1]),
         "tanggal_panen": str(data["tgl"].iloc[-1].strftime("%d %b %Y")),
         "prod_buah_ton_ha": float(np.round(0.01 * wbuah[-1], 3)),
-        "buah_segar_ton_ha": float(0.01 * wbuah[-1] / FRAKSI_BK_BUAH),
-        "fraksi_bk_buah": FRAKSI_BK_BUAH,
+        "buah_segar_ton_ha": float(0.01 * wbuah[-1] / fraksi_bk),
+        "fraksi_bk_buah": fraksi_bk,
         "prod_daun_ton_ha": float(np.round(0.01 * wdaun[-1], 3)),
         "prod_batang_ton_ha": float(np.round(0.01 * wbatang[-1], 3)),
         "prod_akar_ton_ha": float(np.round(0.01 * wakar[-1], 3)),

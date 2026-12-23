@@ -105,7 +105,8 @@ async def serve_index():
     if not os.path.exists(html_file):
         raise HTTPException(status_code=404, detail="File index.html tidak ditemukan")
     with open(html_file, "r", encoding="utf-8") as f:
-        return f.read().replace("{{rue}}", str(ms.DEFAULT_PARAMS["rue"]))
+        return (f.read().replace("{{rue}}", str(ms.DEFAULT_PARAMS["rue"]))
+                .replace("{{model_defaults}}", json.dumps(ms.DEFAULT_PARAMS)))
 
 
 def simulation_inputs(req):

@@ -1081,6 +1081,30 @@
 
               <div class="space-y-2.5">
                 
+                <!-- LAI Awal -->
+                <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 transition group">
+                  <div class="flex-1 min-w-0 pr-2 sm:pr-3">
+                    <label for="param_LAI_awal" class="text-xs sm:text-sm font-semibold text-slate-800">LAI awal <span class="font-normal">(Indeks Luas Daun)</span></label>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Luas daun per luas lahan pada hari pertama.</p>
+                  </div>
+                  <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
+                    <input type="number" id="param_LAI_awal" value="0.016" required min="0" step="any" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">m²/m²</span>
+                  </div>
+                </div>
+
+                <!-- LAI maksimum -->
+                <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 transition group">
+                  <div class="flex-1 min-w-0 pr-2 sm:pr-3">
+                    <label for="param_LAI_maks" class="text-xs sm:text-sm font-semibold text-slate-800">LAI maksimum</label>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Batas atas LAI harian. Kosongkan agar LAI mengikuti pertumbuhan daun tanpa batas tambahan.</p>
+                  </div>
+                  <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
+                    <input type="number" id="param_LAI_maks" placeholder="Otomatis" min="0" step="any" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
+                    <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">m²/m²</span>
+                  </div>
+                </div>
+
                 <!-- k -->
                 <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 transition group">
                   <div class="flex-1 min-w-0 pr-2 sm:pr-3">
@@ -1398,18 +1422,6 @@
                   </div>
                 </div>
 
-                <!-- LAI Awal -->
-                <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50/80 transition group">
-                  <div class="flex-1 min-w-0 pr-2 sm:pr-3">
-                    <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Indeks Luas Daun Awal</span>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Luas daun bibit per luas lahan saat HST 1</p>
-                  </div>
-                  <div class="flex items-center bg-slate-50/90 border border-slate-200/80 group-hover:border-slate-300 focus-within:border-brand-teal focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-teal/20 rounded-xl px-2 sm:px-2.5 py-1.5 transition w-24 sm:w-32 md:w-36 shrink-0">
-                    <input type="number" id="param_LAI_awal" value="0.016" step="0.001" class="w-full bg-transparent text-right font-mono font-bold text-xs text-slate-900 outline-none pr-1">
-                    <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 border-l border-slate-200 pl-1.5 whitespace-nowrap">m²/m²</span>
-                  </div>
-                </div>
-
               </div>
             </div>
 
@@ -1417,6 +1429,16 @@
 
         </div>
 
+        <details id="advanced" class="bg-white border border-slate-200 rounded-3xl p-5 text-xs">
+          <summary class="cursor-pointer font-bold text-brand-teal">Parameter lanjutan · Biomassa, respirasi, air dan pembagian per fase</summary>
+          <div id="extraFields" class="grid sm:grid-cols-2 gap-x-8 gap-y-4 mt-5"></div>
+          <h4 class="font-bold mt-6 mb-2">Koefisien tanaman (Kc) per periode</h4>
+          <div id="kcFields" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <h4 class="font-bold mt-6 mb-2">Pembagian biomassa · Jumlah setiap baris harus 1</h4>
+          <div id="allocation" class="grid grid-cols-5 gap-2 items-center">
+            <b>Fase</b><b>Daun</b><b>Batang</b><b>Akar</b><b>Buah</b>
+          </div>
+        </details>
         <!-- Live Preview of Last Result on Parameter Page -->
         <div class="p-3.5 sm:p-4 bg-emerald-50/80 border border-emerald-200/70 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex items-center space-x-2.5">
@@ -1823,6 +1845,37 @@
     // Dataset Change Listener
     let lastStation = "garut";
     const byId = id => document.getElementById(id);
+    const defaults = {{model_defaults}};
+    const extraFields = [
+      ['wbatang_awal','Berat kering batang awal (g/m²)'], ['wakar_awal','Berat kering akar awal (g/m²)'],
+      ['q10','Q10 · Pengali respirasi per 10 °C',0], ['suhu_acuan_resp','Suhu acuan respirasi (°C)',null],
+      ['fraksi_bk_buah','Fraksi bahan kering buah',0,1], ['p_deplesi','Fraksi deplesi sebelum cekaman',0,1],
+      ['coef_Ic','Intersepsi per unit LAI (mm)'], ['LAI_intersepsi','Ambang LAI untuk intersepsi maksimum'],
+      ['Ic_maks','Intersepsi maksimum (mm)'], ['reset_hujan','Infiltrasi untuk reset evaporasi (mm)'],
+      ['tinggi_angin','Tinggi pengukuran angin (m)',0.1]
+    ];
+    function extraInput(key, title, value, min=0, max=null) {
+      return `<input id="param_${key}" aria-label="${title}" type="number" required step="any"
+        ${min == null ? '' : 'min="'+min+'"'} ${max == null ? '' : 'max="'+max+'"'} value="${value}"
+        class="w-full min-w-0 p-2 rounded-lg border border-slate-200 bg-slate-50 text-right font-mono">`;
+    }
+    byId('extraFields').innerHTML = extraFields.map(([key,title,min,max]) =>
+      `<label class="grid grid-cols-3 items-center gap-2"><span class="col-span-2">${title}</span>${extraInput(key,title,defaults[key],min,max)}</label>`).join('');
+    byId('kcFields').innerHTML = defaults.kc_fase.map((v,i) =>
+      `<label>Periode ${i+1}${extraInput('kc_'+i,'Kc periode '+(i+1),v)}</label>`).join('');
+    defaults.partisi.forEach((row,i) => {
+      byId('allocation').insertAdjacentHTML('beforeend', `<span>${i+1}</span>` + row.map((v,j) =>
+        extraInput('part_'+i+'_'+j, ['Daun','Batang','Akar','Buah'][j]+' fase '+(i+1),v,0,1)).join(''));
+    });
+    function advancedParams() {
+      const read = key => byId('param_'+key).valueAsNumber;
+      return {
+        ...Object.fromEntries(extraFields.map(([key]) => [key,read(key)])),
+        kc_fase: defaults.kc_fase.map((_,i) => read('kc_'+i)),
+        partisi: defaults.partisi.map((row,i) => row.map((_,j) => read('part_'+i+'_'+j)))
+      };
+    }
+    const fruitCaption = data => `Estimasi buah segar per hari setelah tanam (HST) menggunakan asumsi bahan kering buah ${Number(((data?.summary?.fraksi_bk_buah ?? 0.06)*100).toFixed(5))}%.`;
     const isColab = () => byId('dataMode').value === 'colab';
     const colabParams = { k: 0.75, sla: 223.61, rue: 0.80, kg: 0.70, km: 0.005,
       KL: 0.5662, TLP: 0.4267, KATawal: 0.50, LAI_awal: 5.21 };
@@ -1952,7 +2005,7 @@
     function setMainChartMetric(metric, btn) {
       currentMainMetric = metric;
       const descriptions = {
-        buah: 'Estimasi buah segar per hari setelah tanam (HST) menggunakan asumsi bahan kering buah 6%.',
+        buah: fruitCaption(currentSimulation),
         biomassa: 'Tiap garis menunjukkan berat kering bagian tanaman, dalam gram bobot kering per meter persegi, dari hari ke hari.',
         lai: 'LAI sebesar 2 berarti ada 2 m² luas daun untuk setiap 1 m² permukaan tanah.',
         neraca: 'Kadar air tanah 20% berarti air mengisi sekitar seperlima volume tanah.',
@@ -1968,6 +2021,7 @@
 
     // Reset Parameters to Default
     function resetDefaultParameters() {
+      byId('advanced').querySelectorAll('input').forEach(el => el.value = el.defaultValue);
       document.getElementById('param_k').value = 0.67;
       document.getElementById('param_sla').value = 203;
       document.getElementById('param_rue').value = document.getElementById('param_rue').defaultValue;
@@ -1990,6 +2044,7 @@
       document.getElementById('param_Lat').value = isBogor ? -6.595 : -7.3895;
       document.getElementById('param_KATawal').value = 0.343;
       document.getElementById('param_LAI_awal').value = 0.016;
+      byId('param_LAI_maks').value = '';
       runSimulation();
     }
 
@@ -2023,6 +2078,33 @@
     let simulationRequestId = 0;
 
     async function runSimulation(switchToTab = null, btn = null) {
+      const laiStart = byId('param_LAI_awal');
+      const laiCap = byId('param_LAI_maks');
+      const extra = advancedParams();
+      if (!isColab()) {
+        const bad = byId('advanced').querySelector('input:invalid');
+        const phase = extra.partisi.findIndex(row => Math.abs(row.reduce((a,b)=>a+b,0)-1)>1e-8);
+        if (bad || phase >= 0 || extra.q10 <= 0 || extra.fraksi_bk_buah <= 0 || extra.p_deplesi >= 1) {
+          byId('advanced').open = true;
+          const field = bad || byId(phase >= 0 ? 'param_part_'+phase+'_0' :
+            extra.q10 <= 0 ? 'param_q10' : extra.fraksi_bk_buah <= 0 ? 'param_fraksi_bk_buah' : 'param_p_deplesi');
+          field.focus();
+          showToast(bad ? bad.getAttribute('aria-label')+' tidak valid.' : phase >= 0 ?
+            'Jumlah fraksi biomassa fase '+(phase+1)+' harus 1.' : 'Q10 dan fraksi bahan kering harus positif. Deplesi harus kurang dari 1.', 'error');
+          return;
+        }
+        if (!laiStart.checkValidity()) {
+          showToast('Isi LAI awal dengan angka nol atau lebih.', 'error');
+          laiStart.focus();
+          return;
+        }
+        if (!laiCap.checkValidity() || (laiCap.value !== '' &&
+            (laiCap.valueAsNumber <= 0 || laiCap.valueAsNumber < laiStart.valueAsNumber))) {
+          showToast('LAI maksimum harus positif dan minimal sebesar LAI awal. Kosongkan untuk menghapus batas.', 'error');
+          laiCap.focus();
+          return;
+        }
+      }
       const requestId = ++simulationRequestId;
       let origBtnText = '';
       if (btn) {
@@ -2062,7 +2144,9 @@
         Alt: parseFloat(document.getElementById('param_Alt')?.value || 717),
         Lat: parseFloat(document.getElementById('param_Lat')?.value || -7.3895),
         KATawal: parseFloat(document.getElementById('param_KATawal')?.value || 0.343),
-        LAI_awal: parseFloat(document.getElementById('param_LAI_awal')?.value || 0.016)
+        LAI_awal: laiStart.valueAsNumber,
+        ...extra,
+        ...(laiCap.value !== '' ? {LAI_maks: laiCap.valueAsNumber} : {})
       };
 
       try {
@@ -2125,7 +2209,8 @@
 
       document.getElementById('rowDaunGram').textContent = s.biomassa_daun_g.toFixed(2) + ' g BK/m²';
       document.getElementById('rowDaunTon').textContent = s.prod_daun_ton_ha.toFixed(3) + ' ton BK/ha';
-      document.getElementById('badgeLAI').textContent = 'LAI ' + s.lai_maks.toFixed(2);
+      document.getElementById('badgeLAI').textContent = 'LAI puncak ' + s.lai_maks.toFixed(3);
+      if (currentMainMetric === 'buah') byId('mainChartCaption').textContent = fruitCaption(data);
 
       document.getElementById('rowBatangGram').textContent = s.biomassa_batang_g.toFixed(2) + ' g BK/m²';
       document.getElementById('rowBatangTon').textContent = s.prod_batang_ton_ha.toFixed(3) + ' ton BK/ha';
